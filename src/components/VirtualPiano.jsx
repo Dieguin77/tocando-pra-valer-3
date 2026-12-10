@@ -109,32 +109,32 @@ export default function VirtualPiano() {
         <div className={`text-5xl font-bold h-16 transition-colors ${activeKey ? 'text-brand-blue' : 'text-transparent'}`}>
           {activeKey ? NOTE_NAMES_PT[activeKey] : "Dó"}
         </div>
-        <div className="text-sm text-gray-500 font-bold uppercase tracking-widest">
+        <div className="text-sm font-bold text-suave">
           {activeKey ? `Oitava ${octave}` : "Toque uma tecla"}
         </div>
       </div>
 
       {/* Controles Oitava */}
-      <div className="flex items-center gap-4 bg-gray-100 p-2 rounded-xl">
+      <div className="flex items-center gap-4 bg-faixa p-2 rounded-xl">
         <button
           onClick={() => setOctave(o => Math.max(1, o - 1))}
           disabled={octave <= 1}
-          className="w-10 h-10 rounded-lg hover:bg-white text-gray-600 hover:text-brand-blue font-bold transition-all disabled:opacity-30"
+          className="w-10 h-10 rounded-lg font-bold text-texto hover:bg-fundo disabled:opacity-30"
         >
           −
         </button>
-        <span className="text-xl font-bold text-gray-800 w-8 text-center">{octave}</span>
+        <span className="w-8 text-center text-xl font-bold">{octave}</span>
         <button
           onClick={() => setOctave(o => Math.min(7, o + 1))}
           disabled={octave >= 7}
-          className="w-10 h-10 rounded-lg hover:bg-white text-gray-600 hover:text-brand-blue font-bold transition-all disabled:opacity-30"
+          className="w-10 h-10 rounded-lg font-bold text-texto hover:bg-fundo disabled:opacity-30"
         >
           +
         </button>
       </div>
 
       {/* PIANO RESPONSIVO */}
-      <div className="relative w-full h-48 sm:h-56 md:h-64 select-none shadow-xl rounded-b-xl overflow-hidden bg-white">
+      <div className="relative w-full h-48 sm:h-56 md:h-64 select-none rounded-b-xl overflow-hidden border border-linha bg-white">
         
         {/* Camada Teclas Brancas (Flexbox) */}
         <div className="flex w-full h-full">

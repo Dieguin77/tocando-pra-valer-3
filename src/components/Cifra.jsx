@@ -1,7 +1,7 @@
 import { isChord, isChordLine } from "../utils/musicLogic";
 
 const ENTRE_COLCHETES = /(\[[^\]]+\])/;
-const COR_ACORDE = "font-bold text-blue-600 dark:text-sky-400";
+const COR_ACORDE = "font-bold text-acorde";
 
 // "[C]" é acorde; "[Refrão]" é só um marcador e aparece como texto
 const isAcordeEntreColchetes = (part) =>
@@ -35,7 +35,7 @@ export default function Cifra({ texto }) {
 
   return (
     <div
-      className={`overflow-x-auto rounded-xl bg-gray-50 p-4 sm:p-6 leading-relaxed text-gray-800 dark:bg-slate-900 dark:text-gray-100 ${
+      className={`overflow-x-auto pb-2 leading-relaxed ${
         acordesAcimaDaLetra ? "font-mono text-sm sm:text-base" : "text-base sm:text-lg"
       }`}
     >

@@ -4,111 +4,83 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-primary: #0172AA;
-  --color-primary-hover: #015d8c;
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+
   --color-brand-blue: #0172AA;
   --color-blue-50: #e6f3f9;
+  --color-blue-100: #cce7f3;
   --color-blue-500: #0172AA;
   --color-blue-600: #015d8c;
+
+  /* Neutros puxados para o azul do logo */
+  --color-gray-50: #f4f9fc;
+  --color-gray-100: #e9f2f7;
+  --color-gray-200: #d3e2eb;
+  --color-gray-300: #b4cad8;
+  --color-gray-400: #7e97a8;
+  --color-gray-500: #5a7386;
+  --color-gray-600: #425a6d;
+  --color-gray-700: #2a4254;
+  --color-gray-800: #1b3447;
+  --color-gray-900: #12293a;
+  --color-gray-950: #0e1b26;
+}
+
+/* Cores que trocam com o tema: usar estas em vez de pares claro/dark: */
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-acorde: var(--acorde);
+  --color-faixa: var(--faixa);
+  --color-linha: var(--linha);
 }
 
 @layer base {
   :root {
-    --app-bg: #f7fafc;
-    --app-bg-elevated: #ffffff;
-    --app-surface: #ffffff;
-    --app-surface-soft: #f8fafc;
-    --app-text: #0f172a;
-    --app-muted: #64748b;
-    --app-border: #e2e8f0;
-    --glass-bg: rgba(255, 255, 255, 0.76);
-    --glass-border: rgba(255, 255, 255, 0.72);
-    --glass-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+    color-scheme: light;
+    --fundo: #ffffff;
+    --texto: #12293a;
+    --suave: #4d6679;
+    --acorde: #0172AA;
+    --faixa: #e6f3f9;
+    --linha: #d3e2eb;
+    /* Usadas pelo CSS das telas de administração */
+    --primary: #0172AA;
+    --primary-light: #e6f3f9;
   }
 
-  :root[data-theme='dark'] {
-    --app-bg: #050a13;
-    --app-bg-elevated: #0b1320;
-    --app-surface: #0f1b2b;
-    --app-surface-soft: #111f31;
-    --app-text: #e2e8f0;
-    --app-muted: #94a3b8;
-    --app-border: #223047;
-    --glass-bg: rgba(14, 25, 41, 0.68);
-    --glass-border: rgba(148, 163, 184, 0.18);
-    --glass-shadow: 0 22px 45px rgba(2, 6, 23, 0.38);
+  .dark {
+    color-scheme: dark;
+    --fundo: #0e1b26;
+    --texto: #e4eef4;
+    --suave: #9fb6c6;
+    --acorde: #5bb8e6;
+    --faixa: #152b3b;
+    --linha: #2a4254;
   }
 
   body {
-    background:
-      radial-gradient(circle at 15% 10%, rgba(1, 114, 170, 0.08), transparent 42%),
-      radial-gradient(circle at 86% -12%, rgba(56, 189, 248, 0.07), transparent 36%),
-      var(--app-bg);
-    color: var(--app-text);
-    transition: background-color 240ms ease, color 240ms ease;
+    background-color: var(--fundo);
+    color: var(--texto);
   }
 
-  a,
-  button,
-  input,
-  textarea,
-  select,
-  iframe {
-    transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  button:not(:disabled),
+  select {
+    cursor: pointer;
   }
-}
 
-/* === FALLBACK CSS - Força cor principal em elementos críticos === */
-@layer components {
-  .bg-primary-force {
-    background-color: #0172AA !important;
+  :focus-visible {
+    outline: 3px solid var(--acorde);
+    outline-offset: 2px;
   }
-}
 
-/* brand-blue utility class */
-.text-brand-blue {
-  color: #0172AA;
-}
-
-.bg-brand-blue {
-  background-color: #0172AA;
-}
-
-.border-brand-blue {
-  border-color: #0172AA;
-}
-
-.app-shell {
-  background-color: var(--app-bg);
-  color: var(--app-text);
-}
-
-.app-surface {
-  background-color: var(--app-surface);
-  border-color: var(--app-border);
-  color: var(--app-text);
-}
-
-.app-surface-soft {
-  background-color: var(--app-surface-soft);
-  border-color: var(--app-border);
-}
-
-.app-muted {
-  color: var(--app-muted);
-}
-
-.glass-surface {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-}
-
-.glass-navbar {
-  background: color-mix(in srgb, var(--app-bg-elevated) 72%, transparent);
-  border-color: var(--app-border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition: none !important;
+    }
+  }
 }

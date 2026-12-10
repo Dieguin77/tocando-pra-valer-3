@@ -29,7 +29,9 @@ O formulário de envio só aparece com backend remoto. Para vê-lo, faça o buil
 
 SPA em React 18 + Vite 5 + Tailwind 4, só JavaScript. A interface é toda em pt-BR.
 
-**Rotas** (`src/App.jsx`): usa `HashRouter`, então links gerados fora do React Router precisam de `/#/rota`. Páginas são `lazy`. A Home (`/`) fica fora dos layouts e tem navegação própria. As rotas `/admin/*` não têm autenticação.
+**Rotas** (`src/App.jsx`): usa `HashRouter`, então links gerados fora do React Router precisam de `/#/rota`. Páginas são `lazy` e todas ficam dentro de `components/layout/Layout.jsx` (cabeçalho e rodapé únicos): nenhuma página desenha menu próprio nem link de voltar ao início. As rotas `/admin/*` não têm autenticação.
+
+**Visual:** as cores que mudam com o tema são `fundo`, `texto`, `suave`, `acorde`, `faixa` e `linha` (`src/index.css`); use `bg-faixa`, `text-suave` etc. em vez de pares com `dark:`. `brand-blue` é o azul dos botões. As escalas `gray` e `blue` foram puxadas para o azul do logo. Peças comuns em `components/ui/`. Passar `hidden` no `className` do `Button` não funciona (o `inline-flex` dele vence): envolva num `div`. O logo é um PNG com fundo branco, e `layout/Logo.jsx` trata isso no tema escuro.
 
 **Cifras** vêm de duas fontes, unidas em `Songs.jsx` e `Song.jsx`:
 - fixas, em `src/data/musicas.jsx` (id numérico; campo `letra` com acordes inline, ex. `[C]Graça [G]maravilhosa`). Os ids têm buracos e não podem ser renumerados, porque os links `/#/musica/id` dependem deles. O texto precisa ser mesmo da música do título;
@@ -37,7 +39,7 @@ SPA em React 18 + Vite 5 + Tailwind 4, só JavaScript. A interface é toda em pt
 
 **`src/services/cifrasService.js`** escolhe o backend na carga, nesta ordem: Formspree, Google Sheets, Supabase, localStorage (o README descreve outra ordem; vale o código). Aprovar, rejeitar e apagar só têm implementação para Supabase e localStorage.
 
-**Contato e envio:** o número do WhatsApp fica só em `src/data/site.js` (`linkWhatsApp`). Sem backend remoto, `UploadCifra.jsx` troca o formulário pelo envio via WhatsApp.
+**Contato e envio:** WhatsApp, redes sociais e itens do menu ficam em `src/data/site.js`. Sem backend remoto, `UploadCifra.jsx` troca o formulário pelo envio via WhatsApp.
 
 **Exibição da cifra:** `Song.jsx` mostra o campo `letra` com `components/Cifra.jsx`, que aceita os dois formatos existentes: acordes entre colchetes (músicas fixas) e acordes em linha própria acima da letra (envios da comunidade). A transposição fica em `src/utils/musicLogic.js`; uma linha só é tratada como acordes se tudo nela for acorde.
 
@@ -47,12 +49,7 @@ SPA em React 18 + Vite 5 + Tailwind 4, só JavaScript. A interface é toda em pt
 
 **E-mail** (`src/services/emailService.js`, EmailJS): só confirmação e aviso ao admin são disparados (em `UploadCifra.jsx`), e o aviso não leva o texto da cifra. Só ativa se todas as variáveis `VITE_EMAILJS_*` e `VITE_ADMIN_EMAIL` existirem.
 
-**Tema:** `ThemeContext` aplica `dark`, `dark-mode` e `data-theme`; um script inline em `index.html` repete a leitura antes do React. A preferência do sistema é salva já na primeira visita (`localStorage.theme`), então mudar o tema padrão exige uma chave nova. As classes `dark:` seguem a classe `.dark` (`@custom-variant` em `src/index.css`), então página com fundo claro fixo precisa de variantes `dark:`. O mesmo arquivo define os tokens `--app-*` e troca `blue-500`/`blue-600` pelas cores da marca no `@theme`.
-
-**Armadilhas de CSS:**
-- `.glass-surface` (`src/index.css`) está fora de `@layer` e vence as classes do Tailwind.
-- A regra `.relative.flex.justify-center` de `src/pages/PianoPage.css` é global e muda a largura de elementos de outras telas.
-- `GlobalSearch.jsx` desenha um menu próprio por cima do `Navbar`.
+**Tema:** abre no claro. `ThemeContext` só alterna a classe `.dark` no `html` e salva em `localStorage['tpv-tema']`; o script de `index.html` repete a leitura antes do React.
 
 ## Variáveis de ambiente
 
