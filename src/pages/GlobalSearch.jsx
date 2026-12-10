@@ -259,7 +259,7 @@ export default function GlobalSearch() {
                 Qual música você quer tocar?
               </h1>
               <p className="text-gray-600 max-w-xl mx-auto mb-2">
-                Busque milhões de letras usando Lyrics.ovh + Vagalume.
+                Busque letras usando Lyrics.ovh + Vagalume.
               </p>
               <p className="text-sm text-gray-500">
                 💡 <strong>Dica:</strong> Para melhores resultados, busque no formato <strong className="text-blue-500">Artista - Música</strong>
