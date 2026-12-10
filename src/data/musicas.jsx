@@ -7,6 +7,7 @@ export const musicas = [
     titulo: "Graça Maravilhosa",
     artista: "John Newton",
     compositores: "John Newton",
+    estilo: "Gospel",
     tom: "C",
     letra: `[C]Graça [G]maravilhosa, que [Am]doce o [F]som
 Que [C]salvou um [G]miserável como [C]eu
@@ -24,6 +25,7 @@ Na [C]hora em que [G7]mais preci[C]sei`
     titulo: "10.000 Razões",
     artista: "Matt Redman",
     compositores: "Matt Redman, Jonas Myrin",
+    estilo: "Gospel",
     tom: "G",
     letra: `[G]Abençoa ao [D]Senhor, ó mi[Em]nha alma
 [C]Adora ao [G]Santo [D]nome d'E[G]le
@@ -40,7 +42,8 @@ Na [C]hora em que [G7]mais preci[C]sei`
     id: 3,
     titulo: "Quão Grande És Tu",
     artista: "Hinos Tradicionais",
-    compositores: "Stuart K. Hine",
+    compositores: "Carl Boberg, Stuart K. Hine",
+    estilo: "Gospel",
     tom: "D",
     letra: `[D]Senhor, meu [G]Deus, quando [D]eu maravilhado
 Con[A7]templo o mundo que [D]as Tuas mãos criou
@@ -58,6 +61,7 @@ Con[A7]templo o mundo que [D]as Tuas mãos criou
     titulo: "Oceanos",
     artista: "Hillsong United",
     compositores: "Matt Crocker, Joel Houston, Salomon Ligthelm",
+    estilo: "Gospel",
     tom: "D",
     letra: `[D]Tu chamas ao [A]fundo
 [Bm]Onde os pés não en[G]contram o chão
@@ -75,6 +79,7 @@ Minha [G]fé não vai falhar`
     titulo: "Reckless Love",
     artista: "Cory Asbury",
     compositores: "Cory Asbury, Caleb Culver, Ran Jackson",
+    estilo: "Gospel",
     tom: "G",
     letra: `[G]Before I spoke a word, You were [Em]singing over me
 You have been so, so [C]good to me
@@ -94,6 +99,7 @@ Oh, the [Em]overwhelming, never-ending, [D]reckless love of [G]God`
     titulo: "Garota de Ipanema",
     artista: "Tom Jobim",
     compositores: "Tom Jobim, Vinícius de Moraes",
+    estilo: "MPB",
     tom: "F",
     letra: `[F]Olha que coisa mais [G7]linda
 Mais [Gm7]cheia de graça
@@ -116,7 +122,8 @@ Que eu já [F]vi passar`
     id: 15,
     titulo: "Imagine",
     artista: "John Lennon",
-    compositores: "John Lennon",
+    compositores: "John Lennon, Yoko Ono",
+    estilo: "Internacional",
     tom: "C",
     letra: `[C]Imagine there's no [F]heaven
 It's [C]easy if you [F]try
@@ -136,6 +143,7 @@ And the [F]world will be as [G]one`
     titulo: "Yesterday",
     artista: "The Beatles",
     compositores: "John Lennon, Paul McCartney",
+    estilo: "Internacional",
     tom: "F",
     letra: `[F]Yesterday
 [Em7]All my troubles seemed so [A7]far away
@@ -153,6 +161,7 @@ Oh [F]Yesterday [C]came sud[F]denly`
     titulo: "Here Comes the Sun",
     artista: "The Beatles",
     compositores: "George Harrison",
+    estilo: "Internacional",
     tom: "D",
     letra: `[D]Here comes the [G]sun, doo-doo-doo-doo
 [A7]Here comes the [D]sun
@@ -173,6 +182,7 @@ And I [G]say, it's all [A7]right`
     titulo: "Wonderwall",
     artista: "Oasis",
     compositores: "Noel Gallagher",
+    estilo: "Internacional",
     tom: "Am",
     letra: `[Em7]Today is gonna be the day
 That they're gonna throw it back to [G]you
@@ -195,6 +205,7 @@ And [C]after [Em]all, you're my wonder[G]wall [Em]`
     titulo: "Wish You Were Here",
     artista: "Pink Floyd",
     compositores: "Roger Waters, David Gilmour",
+    estilo: "Internacional",
     tom: "G",
     letra: `[Em][G][Em][G]
 [Em][A][Em][A]
@@ -217,6 +228,7 @@ Running over the same old [Am]ground`
     titulo: "Knockin' on Heaven's Door",
     artista: "Bob Dylan",
     compositores: "Bob Dylan",
+    estilo: "Internacional",
     tom: "G",
     letra: `[G]Mama, take this badge [D]off of me
 I [Am7]can't use it anymore
@@ -234,6 +246,7 @@ I [Am7]feel I'm knockin' on heaven's door
     titulo: "Redemption Song",
     artista: "Bob Marley",
     compositores: "Bob Marley",
+    estilo: "Internacional",
     tom: "G",
     letra: `[G]Old pirates yes they rob [Am]I
 [C]Sold I to the merchant [G]ships
@@ -257,6 +270,7 @@ Re[C]demption [G]songs`
     titulo: "No Woman No Cry",
     artista: "Bob Marley",
     compositores: "Vincent Ford",
+    estilo: "Internacional",
     tom: "C",
     letra: `[C]No woman, no [G]cry
 [Am]No woman, no [F]cry
@@ -279,6 +293,7 @@ Re[C]demption [G]songs`
     titulo: "More Than Words",
     artista: "Extreme",
     compositores: "Nuno Bettencourt, Gary Cherone",
+    estilo: "Internacional",
     tom: "G",
     letra: `[G]Saying I love you
 [Gsus4]Is not the words I want to [G]hear from you
@@ -303,6 +318,7 @@ That your [Am7]love for me is real`
     titulo: "Aleluia (Hallelujah)",
     artista: "Leonard Cohen",
     compositores: "Leonard Cohen",
+    estilo: "Internacional",
     tom: "C",
     youtubeId: "Sdxn1JWn6z0",
     letra: `[C]Now I've heard there was a [Am]secret chord
@@ -323,6 +339,7 @@ The [G]baffled king composing [C]Hallelujah
     titulo: "Stand By Me",
     artista: "Ben E. King",
     compositores: "Ben E. King, Jerry Leiber, Mike Stoller",
+    estilo: "Internacional",
     tom: "A",
     letra: `[A]When the night has come
 And the land is dark
@@ -340,6 +357,7 @@ Oh [E]stand, stand by [A]me, stand by me`
     titulo: "Hotel California",
     artista: "Eagles",
     compositores: "Don Felder, Don Henley, Glenn Frey",
+    estilo: "Internacional",
     tom: "Am",
     letra: `[Am]On a dark desert highway, [E7]cool wind in my hair
 [G]Warm smell of colitas [D]rising up through the air
@@ -357,7 +375,8 @@ Any [Dm]time of year, you can [E7]find it here`
     id: 30,
     titulo: "House of the Rising Sun",
     artista: "The Animals",
-    compositores: "Alan Price",
+    compositores: "Tradicional, arranjo de Alan Price",
+    estilo: "Internacional",
     tom: "Am",
     letra: `[Am]There is a [C]house in [D]New Or[F]leans
 They [Am]call the [C]Rising [E7]Sun

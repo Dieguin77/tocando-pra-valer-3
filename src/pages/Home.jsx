@@ -1,4 +1,4 @@
-import { Music, BookOpen, Play } from "lucide-react";
+import { Music, BookOpen, Play, Printer } from "lucide-react";
 import Button from "../components/ui/Button";
 
 import imgAdolescente from "../assets/adolescente-tocando.jpg";
@@ -26,7 +26,8 @@ const VIDEOS = [
 
 const RECURSOS = [
   { icon: Music, title: "Mudança de tom", desc: "Suba ou desça o tom da cifra com um toque." },
-  { icon: BookOpen, title: "Diagrama de acorde", desc: "Veja no braço o acorde do tom." },
+  { icon: BookOpen, title: "Diagramas de acordes", desc: "Veja no braço cada acorde da música." },
+  { icon: Printer, title: "Imprimir e baixar", desc: "Leve a cifra no papel ou num arquivo de texto." },
 ];
 
 const scrollToSection = (sectionId) => {

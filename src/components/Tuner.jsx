@@ -1,285 +1,160 @@
-import { useState, useRef, useEffect, useCallback } from "react";
-import { Mic, MicOff } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Mic, Music, Square } from "lucide-react";
+import { detectarFrequencia, notaDaFrequencia } from "../utils/pitch";
 
-// Notas musicais - em português
-const NOTES = ["Dó", "Dó#", "Ré", "Ré#", "Mi", "Fá", "Fá#", "Sol", "Sol#", "Lá", "Lá#", "Si"];
-const NOTE_LETTERS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const INTERVALO_MS = 100;
+// A mediana das últimas leituras impede o ponteiro de pular
+const LEITURAS = 5;
+// Depois de 1,5 s sem som, a nota sai da tela
+const SILENCIO_MAXIMO = 15;
+const TOLERANCIA_CENTS = 6;
 
 export default function Tuner() {
-  const [isListening, setIsListening] = useState(false);
-  const [frequency, setFrequency] = useState(null);
-  const [note, setNote] = useState(null);
-  const [cents, setCents] = useState(0);
-  const [error, setError] = useState(null);
+  const [ouvindo, setOuvindo] = useState(false);
+  const [nota, setNota] = useState(null);
+  const [erro, setErro] = useState("");
+  const audioRef = useRef(null);
+  const montadoRef = useRef(true);
 
-  const audioContextRef = useRef(null);
-  const analyserRef = useRef(null);
-  const streamRef = useRef(null);
-  const animationRef = useRef(null);
-
-  // Calcula a nota mais próxima da frequência
-  const getNote = useCallback((freq) => {
-    if (!freq || freq < 20 || freq > 5000) return null;
-
-    // A4 = 440Hz como referência
-    const A4 = 440;
-    const semitonesFromA4 = 12 * Math.log2(freq / A4);
-    const noteIndex = Math.round(semitonesFromA4) + 9; // A é índice 9
-    const octave = Math.floor((noteIndex + 3) / 12) + 4;
-    const noteInOctave = ((noteIndex % 12) + 12) % 12;
-
-    // Cents (diferença em centésimos)
-    const exactSemitones = semitonesFromA4 + 9;
-    const roundedSemitones = Math.round(exactSemitones);
-    const centsOff = Math.round((exactSemitones - roundedSemitones) * 100);
-
-    return {
-      name: NOTES[noteInOctave],
-      letter: NOTE_LETTERS[noteInOctave],
-      octave,
-      cents: centsOff,
-    };
+  const desligar = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audioRef.current = null;
+    clearInterval(audio.intervalo);
+    audio.stream.getTracks().forEach((faixa) => faixa.stop());
+    audio.contexto.close();
   }, []);
 
-  // Autocorrelação para detectar frequência (menos sensível)
-  const autoCorrelate = useCallback((buffer, sampleRate) => {
-    const SIZE = buffer.length;
-    let rms = 0;
-
-    for (let i = 0; i < SIZE; i++) {
-      rms += buffer[i] * buffer[i];
-    }
-    rms = Math.sqrt(rms / SIZE);
-
-    // Threshold mais alto = menos sensível a ruídos
-    if (rms < 0.06) return -1; // era 0.02, agora menos sensível
-
-    let r1 = 0, r2 = SIZE - 1;
-    const threshold = 0.2;
-
-    for (let i = 0; i < SIZE / 2; i++) {
-      if (Math.abs(buffer[i]) < threshold) {
-        r1 = i;
-        break;
-      }
-    }
-
-    for (let i = 1; i < SIZE / 2; i++) {
-      if (Math.abs(buffer[SIZE - i]) < threshold) {
-        r2 = SIZE - i;
-        break;
-      }
-    }
-
-    const buf = buffer.slice(r1, r2);
-    const c = new Array(buf.length).fill(0);
-
-    for (let i = 0; i < buf.length; i++) {
-      for (let j = 0; j < buf.length - i; j++) {
-        c[i] = c[i] + buf[j] * buf[j + i];
-      }
-    }
-
-    let d = 0;
-    while (c[d] > c[d + 1]) d++;
-
-    let maxval = -1, maxpos = -1;
-    for (let i = d; i < buf.length; i++) {
-      if (c[i] > maxval) {
-        maxval = c[i];
-        maxpos = i;
-      }
-    }
-
-    let T0 = maxpos;
-
-    // Interpolação parabólica
-    const x1 = c[T0 - 1], x2 = c[T0], x3 = c[T0 + 1];
-    const a = (x1 + x3 - 2 * x2) / 2;
-    const b = (x3 - x1) / 2;
-    if (a) T0 = T0 - b / (2 * a);
-
-    return sampleRate / T0;
-  }, []);
-
-  // Loop de análise
-  // Suavização do indicador de cents
-  const analyze = useCallback(() => {
-    if (!analyserRef.current) return;
-
-    const bufferLength = analyserRef.current.fftSize;
-    const buffer = new Float32Array(bufferLength);
-    analyserRef.current.getFloatTimeDomainData(buffer);
-
-    const freq = autoCorrelate(buffer, audioContextRef.current.sampleRate);
-
-    if (freq > 0) {
-      setFrequency(Math.round(freq));
-      const noteData = getNote(freq);
-      if (noteData) {
-        setNote(noteData);
-        // Suaviza a variação dos cents
-        setCents(prev => prev === 0 ? noteData.cents : prev * 0.7 + noteData.cents * 0.3);
-      }
-    }
-
-    animationRef.current = requestAnimationFrame(analyze);
-  }, [autoCorrelate, getNote]);
-
-  // Inicia o microfone
-  const startListening = async () => {
-    try {
-      setError(null);
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-
-      audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      analyserRef.current = audioContextRef.current.createAnalyser();
-      analyserRef.current.fftSize = 2048;
-
-      const source = audioContextRef.current.createMediaStreamSource(stream);
-      source.connect(analyserRef.current);
-
-      setIsListening(true);
-      analyze();
-    } catch (err) {
-      setError("Não foi possível acessar o microfone. Verifique as permissões.");
-      console.error(err);
-    }
-  };
-
-  // Para o microfone
-  const stopListening = () => {
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current);
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
-    }
-    if (audioContextRef.current) {
-      audioContextRef.current.close();
-    }
-    setIsListening(false);
-    setFrequency(null);
-    setNote(null);
-    setCents(0);
-  };
-
-  // Cleanup
   useEffect(() => {
+    montadoRef.current = true;
     return () => {
-      stopListening();
+      montadoRef.current = false;
+      desligar();
     };
-  }, []);
+  }, [desligar]);
 
-  // Determina a cor do indicador baseado nos cents
-  const getIndicatorColor = () => {
-    if (!note) return "bg-gray-300";
-    const absCents = Math.abs(cents);
-    if (absCents <= 5) return "bg-green-500";
-    if (absCents <= 15) return "bg-yellow-500";
-    return "bg-red-500";
+  const ligar = async () => {
+    setErro("");
+    // Criado ainda dentro do toque: o iPhone não libera áudio depois da pergunta de permissão
+    const contexto = new (window.AudioContext || window.webkitAudioContext)();
+    contexto.resume();
+    let stream;
+    try {
+      // Sem os filtros de chamada de voz, que alteram o som do instrumento no celular
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch {
+      contexto.close();
+      setErro("Não foi possível usar o microfone. Libere o acesso nas permissões do navegador.");
+      return;
+    }
+
+    if (!montadoRef.current || audioRef.current) {
+      stream.getTracks().forEach((faixa) => faixa.stop());
+      contexto.close();
+      return;
+    }
+
+    const analisador = contexto.createAnalyser();
+    analisador.fftSize = 4096;
+    contexto.createMediaStreamSource(stream).connect(analisador);
+
+    const amostras = new Float32Array(analisador.fftSize);
+    let leituras = [];
+    let silencio = 0;
+
+    const intervalo = setInterval(() => {
+      analisador.getFloatTimeDomainData(amostras);
+      const frequencia = detectarFrequencia(amostras, contexto.sampleRate);
+
+      if (!frequencia) {
+        silencio += 1;
+        if (silencio > SILENCIO_MAXIMO) {
+          leituras = [];
+          setNota(null);
+        }
+        return;
+      }
+
+      silencio = 0;
+      leituras = [...leituras, frequencia].slice(-LEITURAS);
+      if (leituras.length >= 3) {
+        const ordenadas = [...leituras].sort((a, b) => a - b);
+        setNota(notaDaFrequencia(ordenadas[Math.floor(ordenadas.length / 2)]));
+      }
+    }, INTERVALO_MS);
+
+    audioRef.current = { contexto, stream, intervalo };
+    setOuvindo(true);
   };
 
-  // Texto de afinação
-  const getTuningText = () => {
-    if (!note) return "Toque uma nota";
-    const absCents = Math.abs(cents);
-    if (absCents <= 5) return "Afinado!";
-    if (cents > 0) return "Muito alto";
-    return "Muito baixo";
+  const parar = () => {
+    desligar();
+    setOuvindo(false);
+    setNota(null);
   };
+
+  const afinada = nota && Math.abs(nota.cents) <= TOLERANCIA_CENTS;
+  let orientacao = ouvindo ? "Toque uma corda" : "Ligue o microfone e toque uma corda";
+  if (nota) {
+    if (afinada) orientacao = "Afinada";
+    else orientacao = nota.cents > 0 ? "Alta: afrouxe um pouco" : "Baixa: aperte um pouco";
+  }
 
   return (
-    <div className="flex w-full max-w-md flex-col items-center gap-6 rounded-xl border border-linha p-6 sm:p-8">
-      
-      {/* Display da Nota */}
-      <div className="text-center">
-        <div className={`text-8xl font-bold ${note ? "" : "text-linha"}`}>
-          {note ? note.name : "--"}
-        </div>
-        {note && (
-          <div className="mt-1 text-lg text-suave">
-            {note.letter}{note.octave}
-          </div>
+    <div className="flex w-full max-w-md flex-col items-center gap-5 rounded-xl border border-linha p-6 sm:p-8">
+      <div className="flex h-28 flex-col items-center justify-center">
+        {nota ? (
+          <>
+            <span className={`text-7xl font-bold leading-none ${afinada ? "text-green-600 dark:text-green-400" : ""}`}>
+              {nota.nome}
+            </span>
+            <span className="mt-2 text-suave">
+              {nota.letra}
+              {nota.oitava}
+            </span>
+          </>
+        ) : (
+          <Music size={64} className="text-linha" aria-hidden="true" />
         )}
       </div>
 
-      {/* Indicador de Afinação */}
-      <div className="w-full max-w-xs">
-        {/* Barra de cents */}
-        <div className="relative h-3 bg-linha rounded-full overflow-hidden">
-          {/* Marcador central */}
-          <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-suave -translate-x-1/2 z-10" />
-          
-          {/* Indicador móvel */}
-          {note && (
+      <div className="w-full max-w-xs" aria-hidden="true">
+        <div className="relative h-3 rounded-full bg-faixa">
+          <div className="absolute inset-y-0 left-[44%] w-[12%] rounded bg-linha" />
+          <div className="absolute -inset-y-1 left-1/2 w-0.5 -translate-x-1/2 bg-suave" />
+          {nota && (
             <div
-              className={`absolute top-0 bottom-0 w-4 rounded-full transition-all duration-150 ${getIndicatorColor()}`}
-              style={{
-                left: `calc(50% + ${(cents / 50) * 50}% - 8px)`,
-              }}
+              className={`absolute -top-1 h-5 w-5 -translate-x-1/2 rounded-full transition-[left] duration-150 ${
+                afinada ? "bg-green-600" : "bg-brand-blue"
+              }`}
+              style={{ left: `${50 + nota.cents}%` }}
             />
           )}
         </div>
-        
-        {/* Labels */}
-        <div className="mt-1 flex justify-between text-xs text-suave">
-          <span>-50</span>
-          <span>0</span>
-          <span>+50</span>
+        <div className="mt-2 flex justify-between text-sm text-suave">
+          <span>baixa</span>
+          <span>alta</span>
         </div>
       </div>
 
-      {/* Status de Afinação */}
-      <div className={`text-lg font-medium ${
-        !note ? "text-suave" :
-        Math.abs(cents) <= 5 ? "text-green-600" :
-        "text-texto"
-      }`}>
-        {getTuningText()}
-      </div>
+      <p className="min-h-7 text-center text-lg font-semibold" aria-live="polite">
+        {orientacao}
+      </p>
 
-      {/* Frequência */}
-      {frequency && (
-        <div className="text-sm text-suave">
-          {frequency} Hz
-        </div>
-      )}
-
-      {/* Erro */}
-      {error && (
-        <div className="text-sm text-red-500 text-center px-4">
-          {error}
-        </div>
-      )}
-
-      {/* Botão Microfone */}
       <button
-        onClick={isListening ? stopListening : startListening}
-        className={`flex items-center gap-3 px-6 py-4 rounded-xl font-medium transition-all active:scale-95 ${
-          isListening
-            ? "bg-red-500 hover:bg-red-600 text-white"
-            : "bg-brand-blue hover:bg-blue-600 text-white"
+        type="button"
+        onClick={ouvindo ? parar : ligar}
+        className={`flex items-center gap-2 rounded-lg px-6 py-3 font-semibold ${
+          ouvindo ? "border border-linha hover:bg-faixa" : "bg-brand-blue text-white hover:bg-blue-600"
         }`}
       >
-        {isListening ? (
-          <>
-            <MicOff size={20} />
-            Parar
-          </>
-        ) : (
-          <>
-            <Mic size={20} />
-            Iniciar Afinador
-          </>
-        )}
+        {ouvindo ? <Square size={18} /> : <Mic size={20} />}
+        {ouvindo ? "Parar" : "Ligar microfone"}
       </button>
 
-      {/* Dica */}
-      <p className="max-w-xs text-center text-xs text-suave">
-        Toque uma corda do instrumento próximo ao microfone para ver a nota detectada.
-      </p>
+      {erro && <p className="text-center text-sm text-red-600 dark:text-red-400">{erro}</p>}
     </div>
   );
 }

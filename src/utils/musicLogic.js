@@ -53,3 +53,51 @@ export const transposeText = (fullText, semitones) => {
     })
     .join("\n");
 };
+
+const ENTRE_COLCHETES = /\[([^\]]+)\]/g;
+
+const temAcordeEntreColchetes = (linha) => [...linha.matchAll(ENTRE_COLCHETES)].some(([, dentro]) => isChord(dentro));
+
+// Acordes do texto, sem repetir, na ordem em que aparecem
+export const extrairAcordes = (texto) => {
+  const acordes = new Set();
+
+  texto.split("\n").forEach((linha) => {
+    for (const [, dentro] of linha.matchAll(ENTRE_COLCHETES)) {
+      if (isChord(dentro)) acordes.add(dentro);
+    }
+
+    if (isChordLine(linha)) {
+      linha
+        .replace(ANOTACAO, " ")
+        .split(/\s+/)
+        .map((token) => token.replace(PONTUACAO_FINAL, ""))
+        .filter(isChord)
+        .forEach((acorde) => acordes.add(acorde));
+    }
+  });
+
+  return [...acordes];
+};
+
+// "[C]Graça" vira o acorde numa linha e a letra na linha de baixo, sem partir palavras
+export const paraAcordesAcima = (texto) =>
+  texto
+    .split("\n")
+    .map((linha) => {
+      if (!temAcordeEntreColchetes(linha)) return linha;
+
+      let acordes = "";
+      let letra = "";
+      linha.split(/(\[[^\]]+\])/).forEach((parte) => {
+        if (parte.startsWith("[") && parte.endsWith("]") && isChord(parte.slice(1, -1))) {
+          const posicao = Math.max(letra.length, acordes ? acordes.length + 1 : 0);
+          acordes = acordes.padEnd(posicao) + parte.slice(1, -1);
+        } else {
+          letra += parte;
+        }
+      });
+
+      return letra.trim() ? `${acordes}\n${letra}` : acordes;
+    })
+    .join("\n");

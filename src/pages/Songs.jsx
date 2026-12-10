@@ -5,8 +5,13 @@ import SearchField from '../components/ui/SearchField';
 import { musicas } from '../data/musicas';
 import { getCifrasPublicadas } from '../services/cifrasService';
 
+const TODOS = '';
+const ESTILOS = [...new Set(musicas.map((m) => m.estilo))];
+
 export default function Songs() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [estilo, setEstilo] = useState(TODOS);
+  const [tom, setTom] = useState(TODOS);
   const [uploadedSongs, setUploadedSongs] = useState([]);
   const deferredSearch = useDeferredValue(searchTerm);
 
@@ -14,20 +19,24 @@ export default function Songs() {
     setUploadedSongs(getCifrasPublicadas());
   }, []);
 
+  const allSongs = useMemo(() => [...musicas, ...uploadedSongs], [uploadedSongs]);
+  const tons = useMemo(() => [...new Set(allSongs.map((s) => s.tom).filter(Boolean))].sort(), [allSongs]);
   const normalizedSearch = deferredSearch.trim().toLowerCase();
 
-  const filteredSongs = useMemo(() => {
-    const allMusicas = [...musicas, ...uploadedSongs];
+  const filteredSongs = allSongs.filter(
+    (song) =>
+      (!estilo || song.estilo === estilo) &&
+      (!tom || song.tom === tom) &&
+      (!normalizedSearch ||
+        song.titulo.toLowerCase().includes(normalizedSearch) ||
+        song.artista?.toLowerCase().includes(normalizedSearch))
+  );
 
-    if (!normalizedSearch) {
-      return allMusicas;
-    }
-
-    return allMusicas.filter((song) =>
-      song.titulo.toLowerCase().includes(normalizedSearch) ||
-      (song.artista && song.artista.toLowerCase().includes(normalizedSearch))
-    );
-  }, [normalizedSearch, uploadedSongs]);
+  const limpar = () => {
+    setSearchTerm('');
+    setEstilo(TODOS);
+    setTom(TODOS);
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -39,6 +48,40 @@ export default function Songs() {
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar por estilo">
+          {[TODOS, ...ESTILOS].map((opcao) => (
+            <button
+              key={opcao}
+              type="button"
+              onClick={() => setEstilo(opcao)}
+              aria-pressed={estilo === opcao}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold ${
+                estilo === opcao ? 'bg-brand-blue text-white' : 'border border-linha hover:bg-faixa'
+              }`}
+            >
+              {opcao || 'Todos'}
+            </button>
+          ))}
+        </div>
+
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          Tom
+          <select
+            value={tom}
+            onChange={(e) => setTom(e.target.value)}
+            className="rounded-lg border border-linha bg-fundo px-3 py-2 text-texto"
+          >
+            <option value={TODOS}>Todos</option>
+            {tons.map((opcao) => (
+              <option key={opcao} value={opcao}>
+                {opcao}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       {filteredSongs.length > 0 && (
         <>
@@ -66,11 +109,9 @@ export default function Songs() {
 
       {filteredSongs.length === 0 && (
         <div className="py-16 text-center">
-          <p className="mb-4 text-lg">
-            Nenhuma cifra encontrada para <strong>&quot;{searchTerm}&quot;</strong>
-          </p>
-          <button type="button" onClick={() => setSearchTerm('')} className="font-semibold text-acorde underline">
-            Limpar busca
+          <p className="mb-4 text-lg">Nenhuma cifra encontrada com essa busca.</p>
+          <button type="button" onClick={limpar} className="font-semibold text-acorde underline">
+            Limpar busca e filtros
           </button>
         </div>
       )}

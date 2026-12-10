@@ -1,4 +1,4 @@
-const ChordDiagram = ({ chordData }) => {
+const ChordDiagram = ({ chordData, escala = 1.3 }) => {
   if (!chordData) return null;
 
   const { frets } = chordData;
@@ -35,7 +35,7 @@ const ChordDiagram = ({ chordData }) => {
   };
 
   return (
-    <svg width={width * 1.3} height={height * 1.3} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <svg width={width * escala} height={height * escala} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       {[...Array(numStrings)].map((_, i) => (
         <line
           key={`str-${i}`}
