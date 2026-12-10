@@ -1,6 +1,6 @@
 const chordsDB = {
   // --- MAIORES NATURAIS ---
-  "C": { frets: [0, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], barres: [], capo: false },
+  "C": { frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], barres: [], capo: false },
   "D": { frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], barres: [], capo: false },
   "E": { frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], barres: [], capo: false },
   "F": { frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barres: [1], capo: false },
@@ -33,7 +33,7 @@ const chordsDB = {
   "A#m": { frets: [-1, 1, 3, 3, 2, 1], fingers: [0, 1, 3, 4, 2, 1], barres: [1], capo: false },
 
   // --- SÉTIMAS (7) - Opcional, mas útil ter os básicos ---
-  "C7": { frets: [0, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], barres: [], capo: false },
+  "C7": { frets: [-1, 3, 2, 3, 1, 0], fingers: [0, 3, 2, 4, 1, 0], barres: [], capo: false },
   "D7": { frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], barres: [], capo: false },
   "E7": { frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], barres: [], capo: false },
   "G7": { frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], barres: [], capo: false },

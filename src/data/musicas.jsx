@@ -38,7 +38,7 @@ Na [C]hora em que [G7]mais preci[C]sei`
 
   {
     id: 3,
-    titulo: "Grande é o Senhor",
+    titulo: "Quão Grande És Tu",
     artista: "Hinos Tradicionais",
     compositores: "Stuart K. Hine",
     tom: "D",
@@ -90,23 +90,6 @@ Oh, the [Em]overwhelming, never-ending, [D]reckless love of [G]God`
   // ─── MPB / BOSSA NOVA / SAMBA ────────────────────────────────────────────────
 
   {
-    id: 6,
-    titulo: "Asa Branca",
-    artista: "Luiz Gonzaga",
-    compositores: "Luiz Gonzaga, Humberto Teixeira",
-    tom: "G",
-    letra: `[G]Quando olhei a terra [D7]ardendo
-Qual [G]fogueira de São João
-Eu per[C]guntei a Deus do [G]céu, ai
-Por que tamanha [D7]provação
-
-[G]Que braseiro, que [D7]fornalha
-Nem um [G]pé de piaçava
-Que [C]a seca do Ceará [G]
-Eu nunca [D7]vi igual, [G]não`
-  },
-
-  {
     id: 7,
     titulo: "Garota de Ipanema",
     artista: "Tom Jobim",
@@ -125,140 +108,6 @@ O [C7]seu balançado é mais
 Que um [F]poema
 É a coisa mais [Gb7]linda
 Que eu já [F]vi passar`
-  },
-
-  {
-    id: 8,
-    titulo: "Aquarela",
-    artista: "Toquinho",
-    compositores: "Toquinho, Vinícius de Moraes, Maurício Einhorn, Guido Morra",
-    tom: "C",
-    letra: `[C]Numa folha qualquer
-Eu [G]desenho um sol amarelo
-E com cinco ou seis retas
-É [F]fácil fazer um castelo
-[C]Corro o lápis ao redor
-Da [G]mão e me dou uma luva
-E se [Am]faço chover com dois traços
-[F]Tenho um guarda-[G]chuva
-
-[C]Gira, gira, gira, gira
-[G]Gira sem parar
-[Am]Aquarela, aquarela
-[F]Aquarela do [G]Brasil`
-  },
-
-  {
-    id: 9,
-    titulo: "País Tropical",
-    artista: "Jorge Ben Jor",
-    compositores: "Jorge Ben Jor",
-    tom: "D",
-    letra: `[D]Moro num país [G]tropical
-Abençoado por [D]Deus
-E bonito por na[A7]tureza
-Em fevereiro [D]tem carnaval
-
-[D]Tenho um fusca [G]e uma guitarra
-Um apartamento e um [D]visual
-Minha [A7]linda va[D]randinha
-Com uma rede bem [G]grandinha`
-  },
-
-  {
-    id: 10,
-    titulo: "Amor, I Love You",
-    artista: "Roberto Menescal",
-    compositores: "Roberto Menescal, Ronaldo Bôscoli",
-    tom: "C",
-    letra: `[Cmaj7]Samba de uma nota só
-[Am7]De uma nota só, samba
-[Dm7]Fica sobre uma nota só
-[G7]Uma nota mesmo, samba
-
-[Cmaj7]Faço uma canção
-[Am7]Com uma nota só
-[Dm7]Outras notas vão entrar
-[G7]Mas a base é uma só`
-  },
-
-  // ─── LEGIÃO URBANA / ROCK NACIONAL ───────────────────────────────────────────
-
-  {
-    id: 11,
-    titulo: "Eduardo e Mônica",
-    artista: "Legião Urbana",
-    compositores: "Renato Russo",
-    tom: "G",
-    letra: `[G]Eduardo cobrou [C]entrada
-[G]Monica não [D]quis pagar
-[G]Eduardo achou que a [C]festa
-Era [G]pra maior de [D]dezoito
-
-[G]Mas não foi [C]o que ela [G]disse
-Não foi o que [D]ela quis dizer
-[G]Eduardo quis se ex[C]plicar
-Ela [G]foi em[D]bora`
-  },
-
-  {
-    id: 12,
-    titulo: "Tempo Perdido",
-    artista: "Legião Urbana",
-    compositores: "Renato Russo",
-    tom: "Em",
-    letra: `[Em]Todos os dias quando [G]acordo
-Não tenho mais o [D]tempo que passou
-Mas tenho muito tempo
-Temos [C]todo o tempo do [G]mundo
-
-[Em]Todos os dias antes de [G]dormir
-Lembro e [D]esqueço como foi o dia
-Sempre em frente, [C]não temos tempo a [G]perder
-
-[Em]Nosso sonho mais [G]bonito
-Vamos preservar [D]sorrir
-E [C]cantar e [G]ser feliz`
-  },
-
-  {
-    id: 13,
-    titulo: "Pais e Filhos",
-    artista: "Legião Urbana",
-    compositores: "Renato Russo",
-    tom: "G",
-    letra: `[G]Que país é esse?
-[C]Que país é [G]esse?
-[D]Que país é [G]esse?
-
-[G]Nas favelas no [C]Senado
-Sujeira pra [G]todo lado
-Ninguém [D]respeita a Consti[G]tuição
-
-[G]Mas tudo bem
-[C]Mas tudo bem
-[G]A família dis[D]farça
-E não [G]fala`
-  },
-
-  {
-    id: 14,
-    titulo: "O Vento",
-    artista: "Legião Urbana",
-    compositores: "Renato Russo",
-    tom: "Am",
-    letra: `[Am]Vento no [E7]litoral
-[Am]Vento no interior
-[E7]Vento nos [Am]pampas
-Vento nos [G]pinheiros
-
-[Am]Vento frio, vento [E7]quente
-Vento Norte, Sul, [Am]Leste, Oeste
-[G]Vento [F]no [E7]vento
-
-[Am]Vento [E7]no vento
-[Am]Vento [E7]no vento
-[Am]Vento no [G]vento`
   },
 
   // ─── ROCK INTERNACIONAL ──────────────────────────────────────────────────────
@@ -465,67 +314,6 @@ The [G]baffled king composing [C]Hallelujah
 
 [C]Hallelujah [Am]Hallelujah
 [F]Hallelujah Halle[G]lu[C]jah`
-  },
-
-  // ─── FORRÓ / SERTANEJO ───────────────────────────────────────────────────────
-
-  {
-    id: 25,
-    titulo: "Evidências",
-    artista: "Chitãozinho e Xororó",
-    compositores: "José Augusto, Paulo Sérgio Valle",
-    tom: "D",
-    letra: `[D]Eu sei que a culpa é minha
-Mas como é que pode [A7]tão de repente
-Você falar que [D]não me ama mais
-Que [G]o seu amor por [D]mim
-É tão somente [A7]evidências
-
-[D]E os filhos que eu queria ter com você
-E as [A7]coisas que ainda quero te dar
-[D]O sonho de te ver feliz um dia
-Perto de mim, [A7]seria felici[D]dade`
-  },
-
-  {
-    id: 26,
-    titulo: "Xote das Meninas",
-    artista: "Luiz Gonzaga",
-    compositores: "Zé Dantas",
-    tom: "D",
-    letra: `[D]Eu fui no tororó
-Beber água não [A7]achei
-Achei bela morena
-Que no tororó [D]deixei
-
-[D]A morena que eu [A7]deixei
-No [D]tororó, no [A7]tororó
-[D]Ela disse que [A7]voltava
-Mas até [D]hoje não vol[A7]tou
-[D]Até hoje não [A7]voltou
-Não, não, [D]não`
-  },
-
-  {
-    id: 27,
-    titulo: "Baião",
-    artista: "Luiz Gonzaga",
-    compositores: "Luiz Gonzaga, Humberto Teixeira",
-    tom: "E",
-    letra: `[E]Eu vou mostrar pra vocês
-Como se [A]dança o baião
-E quem quiser aprender
-É favorzão que me [E]faz
-
-[E]O negócio do baião
-É assim, presta [B7]atenção
-Pisa [E]aqui, pisa [A]ali
-Mexa o [E]corpo assim
-
-[E]E vai, vai, vai
-Vai no baião, vai
-[A]Vai no baião, vai no baião
-[E]Vai no baião`
   },
 
   // ─── POP INTERNACIONAL ───────────────────────────────────────────────────────
