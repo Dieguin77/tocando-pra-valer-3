@@ -58,28 +58,13 @@
       }
     </script>
 
-    <!-- Anti-FOUC: aplica o tema salvo antes do React montar -->
+    <!-- Aplica o tema escuro salvo antes do React montar -->
     <script>
-      (function () {
-        try {
-          const saved = localStorage.getItem('theme');
-          let theme = saved;
-          if (!theme) {
-            const prefersDark =
-              window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            theme = prefersDark ? 'dark' : 'light';
-          }
-          const apply = (el) => {
-            if (!el) return;
-            el.classList.toggle('dark', theme === 'dark');
-            el.classList.toggle('dark-mode', theme === 'dark');
-          };
-          document.documentElement.setAttribute('data-theme', theme);
-          apply(document.documentElement);
-          if (document.body) apply(document.body);
-          else document.addEventListener('DOMContentLoaded', () => apply(document.body));
-        } catch (e) {}
-      })();
+      try {
+        if (localStorage.getItem('tpv-tema') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
     </script>
   </head>
   <body>

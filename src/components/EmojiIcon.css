@@ -117,11 +117,11 @@
 }
 
 /* Dark mode */
-.dark-mode .icon-button-ghost {
+.dark .icon-button-ghost {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark-mode .icon-button-ghost:hover {
+.dark .icon-button-ghost:hover {
   background: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.2);
 }

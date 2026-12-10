@@ -1,23 +1,19 @@
-// src/components/ThemeToggle.jsx
 import { Sun, Moon } from 'lucide-react';
-import './ThemeToggle.css';
 import { useTheme } from '../contexts/ThemeContext';
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const darkMode = theme === 'dark';
+  const escuro = theme === 'dark';
+  const Icone = escuro ? Sun : Moon;
 
   return (
-    <button 
-      className="theme-toggle-btn" 
+    <button
+      type="button"
       onClick={toggleTheme}
-      aria-label="Alternar tema"
+      aria-label={escuro ? 'Usar tema claro' : 'Usar tema escuro'}
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-linha text-texto hover:bg-faixa"
     >
-      {darkMode ? (
-        <Sun className="icon sun-icon" />
-      ) : (
-        <Moon className="icon moon-icon" />
-      )}
+      <Icone size={18} />
     </button>
   );
 }

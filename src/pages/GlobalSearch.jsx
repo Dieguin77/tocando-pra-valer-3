@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { transposeText } from "../utils/musicLogic";
-import { Search, Music, ArrowLeft, Globe, X, Minus, Plus, Loader2, AlertCircle } from "lucide-react";
-import logo from "../assets/logooficial.png";
+import { Music, ArrowLeft, X, Minus, Plus, Loader2, AlertCircle } from "lucide-react";
+import Button from "../components/ui/Button";
+import PageTitle from "../components/ui/PageTitle";
+import SearchField from "../components/ui/SearchField";
 
 export default function GlobalSearch() {
   const [query, setQuery] = useState("");
@@ -224,191 +225,111 @@ export default function GlobalSearch() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      
-      {/* --- NAVBAR PADRÃO --- */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-100">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center justify-center" aria-label="Ir para a página inicial">
-            <img src={logo} alt="Logo Tocando Pra Valer" className="h-10 w-auto rounded-lg" />
-          </Link>
-          
-          <Link 
-            to="/" 
-            className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-blue-500 transition-colors text-sm"
+    <div className="mx-auto max-w-3xl px-4 py-10">
+      {!selectedSong && (
+        <>
+          <PageTitle titulo="Buscar letras">
+            A busca usa Lyrics.ovh e Vagalume. Escreva no formato Artista - Música.
+          </PageTitle>
+
+          <div className="mb-8 flex gap-3">
+            <SearchField
+              rotulo="Artista e música"
+              placeholder="Ex: Legião Urbana - Tempo Perdido"
+              className="flex-1"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && searchMusic()}
+            />
+            <Button onClick={searchMusic} disabled={loading}>
+              {loading && <Loader2 size={20} className="animate-spin" />}
+              Buscar
+            </Button>
+          </div>
+        </>
+      )}
+
+      {loading && !selectedSong && (
+        <p role="status" className="py-8 text-center text-suave">Buscando músicas...</p>
+      )}
+
+      {searchError && !loading && (
+        <div className="mb-8 flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+          <AlertCircle size={20} className="shrink-0" />
+          <p>{searchError}</p>
+        </div>
+      )}
+
+      {!selectedSong && results.length > 0 && !loading && (
+        <>
+          <p className="mb-2 text-sm text-suave">
+            {results.length} {results.length === 1 ? "resultado" : "resultados"}
+          </p>
+          <ul className="divide-y divide-linha border-y border-linha">
+            {results.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => fetchSongContent(item)}
+                  className="flex w-full items-center justify-between gap-4 px-2 py-3 text-left hover:bg-faixa"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-lg font-semibold">{item.title}</span>
+                    <span className="block truncate text-sm text-suave">{item.band}</span>
+                  </span>
+                  <Music size={18} className="shrink-0 text-acorde" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {selectedSong && !loading && (
+        <>
+          <button
+            type="button"
+            onClick={() => setSelectedSong(null)}
+            className="mb-6 inline-flex items-center gap-2 text-suave hover:text-acorde"
           >
-            <ArrowLeft size={16} />
-            <span className="hidden sm:inline">Voltar</span>
-          </Link>
-        </div>
-      </nav>
+            <ArrowLeft size={18} />
+            Voltar à busca
+          </button>
 
-      {/* --- CONTEÚDO PRINCIPAL --- */}
-      <main className="pt-24 pb-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          
-          {/* --- HEADER DA PÁGINA --- */}
-          {!selectedSong && (
-            <div className="text-center mb-10">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-sm font-medium mb-6">
-                <Globe size={16} />
-                Busca Global
-              </span>
-              
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                Qual música você quer tocar?
-              </h1>
-              <p className="text-gray-600 max-w-xl mx-auto mb-2">
-                Busque letras usando Lyrics.ovh + Vagalume.
-              </p>
-              <p className="text-sm text-gray-500">
-                💡 <strong>Dica:</strong> Para melhores resultados, busque no formato <strong className="text-blue-500">Artista - Música</strong>
-              </p>
-            </div>
-          )}
+          <h1 className="text-3xl font-bold">{selectedSong.title}</h1>
+          <p className="mb-6 mt-1 text-lg text-suave">{selectedSong.artist}</p>
 
-          {/* --- CAMPO DE BUSCA --- */}
-          {!selectedSong && (
-            <div className="max-w-2xl mx-auto mb-10">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-                  <input 
-                    type="text" 
-                    placeholder="Artista - Música (ex: Legião Urbana - Tempo Perdido)" 
-                    className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && searchMusic()}
-                  />
-                </div>
-                <button 
-                  onClick={searchMusic}
-                  disabled={loading}
-                  className="px-8 py-4 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  {loading ? <Loader2 size={20} className="animate-spin" /> : <Search size={20} />}
-                  <span className="hidden sm:inline">Buscar</span>
-                </button>
-              </div>
-            </div>
-          )}
+          <div className="mb-6 flex items-center gap-3 rounded-xl bg-faixa p-3">
+            <button
+              type="button"
+              onClick={() => setTransposition((prev) => prev - 1)}
+              aria-label="Descer meio tom"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-linha bg-fundo hover:text-acorde"
+            >
+              <Minus size={18} />
+            </button>
+            <span className="min-w-[3ch] text-center font-bold" aria-live="polite">
+              {transposition > 0 ? `+${transposition}` : transposition}
+            </span>
+            <button
+              type="button"
+              onClick={() => setTransposition((prev) => prev + 1)}
+              aria-label="Subir meio tom"
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-linha bg-fundo hover:text-acorde"
+            >
+              <Plus size={18} />
+            </button>
+            <Button variante="contorno" tamanho="pequeno" className="ml-auto bg-fundo" onClick={() => setSelectedSong(null)}>
+              <X size={18} />
+              Fechar
+            </Button>
+          </div>
 
-          {/* --- LOADING --- */}
-          {loading && !selectedSong && (
-            <div className="flex flex-col items-center gap-4 py-12">
-              <Loader2 size={40} className="text-blue-500 animate-spin" />
-              <p className="text-gray-600">Buscando músicas...</p>
-            </div>
-          )}
-
-          {/* --- MENSAGEM DE ERRO --- */}
-          {searchError && !loading && (
-            <div className="max-w-2xl mx-auto mb-8 flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-              <AlertCircle size={20} className="text-amber-600 flex-shrink-0" />
-              <p className="text-amber-800">{searchError}</p>
-            </div>
-          )}
-
-          {/* --- LISTA DE RESULTADOS --- */}
-          {!selectedSong && results.length > 0 && !loading && (
-            <div className="max-w-2xl mx-auto">
-              <p className="text-sm text-gray-500 mb-4">
-                Encontramos <span className="font-semibold text-blue-500">{results.length}</span> resultados:
-              </p>
-              <div className="space-y-2">
-                {results.map((item) => (
-                  <div 
-                    key={item.id} 
-                    onClick={() => fetchSongContent(item)}
-                    className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 hover:shadow-md transition-all group"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center group-hover:bg-blue-100 transition-colors">
-                        <Music size={20} className="text-blue-500" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-gray-900 group-hover:text-blue-500 transition-colors">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-gray-500">{item.band}</p>
-                      </div>
-                    </div>
-                    <ArrowLeft size={18} className="rotate-180 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* --- VISUALIZADOR DA MÚSICA --- */}
-          {selectedSong && !loading && (
-            <div className="max-w-4xl mx-auto">
-              
-              {/* Barra de Ferramentas */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 p-4 sm:p-6 bg-gray-50 border border-gray-200 rounded-lg">
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">
-                    {selectedSong.title}
-                  </h2>
-                  <p className="text-blue-500 font-medium flex items-center gap-2">
-                    <Music size={18} />
-                    {selectedSong.artist}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                  {/* Controle de transposição */}
-                  <div className="flex items-center bg-white border border-gray-200 rounded-lg overflow-hidden">
-                    <button 
-                      onClick={() => setTransposition(prev => prev - 1)} 
-                      className="w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors"
-                    >
-                      <Minus size={18} />
-                    </button>
-                    <div className="px-3 font-mono font-bold text-blue-500 min-w-[40px] text-center">
-                      {transposition > 0 ? `+${transposition}` : transposition}
-                    </div>
-                    <button 
-                      onClick={() => setTransposition(prev => prev + 1)} 
-                      className="w-10 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors"
-                    >
-                      <Plus size={18} />
-                    </button>
-                  </div>
-                  
-                  <button 
-                    onClick={() => setSelectedSong(null)}
-                    className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
-                  >
-                    <X size={18} />
-                    <span className="hidden sm:inline">Fechar</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Letra/Cifra */}
-              <div className="p-4 sm:p-8 bg-gray-50 border border-gray-200 rounded-lg min-h-[400px]">
-                <pre className="whitespace-pre-wrap font-mono text-base sm:text-lg leading-relaxed text-gray-800 overflow-x-auto">
-                  {transposeText(selectedSong.text, transposition)}
-                </pre>
-              </div>
-              
-              {/* Botão voltar à busca */}
-              <div className="mt-6 text-center">
-                <button 
-                  onClick={() => setSelectedSong(null)}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-gray-600 hover:text-blue-500 transition-colors"
-                >
-                  <ArrowLeft size={18} />
-                  Voltar à busca
-                </button>
-              </div>
-            </div>
-          )}
-
-        </div>
-      </main>
+          <pre className="min-h-[300px] whitespace-pre-wrap font-mono text-base leading-relaxed sm:text-lg">
+            {transposeText(selectedSong.text, transposition)}
+          </pre>
+        </>
+      )}
     </div>
   );
 }

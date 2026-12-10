@@ -140,11 +140,12 @@ Colaborador envia cifra
 ```
 
 ### UX / Design System
-- **Dark Mode** com persistência em `localStorage` e detecção da preferência do SO
+- Abre no tema claro; o tema escuro é escolhido no botão e fica salvo no navegador
 - Script anti-FOUC no `<head>` para aplicar o tema antes do React montar (zero flash)
-- Glass morphism UI com `backdrop-filter: blur()`
+- Um só cabeçalho e rodapé em todas as telas, com as cores do logo
+- Fonte Atkinson Hyperlegible Next, hospedada no próprio site
 - Design responsivo (mobile-first com breakpoints Tailwind)
-- Animações e transições suaves em elementos interativos
+- Respeita a preferência de movimento reduzido do sistema
 
 ---
 
@@ -164,10 +165,8 @@ Colaborador envia cifra
 | Biblioteca | Uso |
 |---|---|
 | [Lucide React](https://lucide.dev/) | Ícones SVG modernos e acessíveis |
-| [react-icons](https://react-icons.github.io/) | Ícones de marcas (Instagram, YouTube) |
-| [@tombatossals/react-chords](https://github.com/tombatossals/react-chords) | Renderização de diagramas de acordes |
+| [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next) | Fonte do site, pensada para leitura |
 | [EmailJS](https://www.emailjs.com/) | Transações de email sem servidor próprio |
-| [clsx](https://github.com/lukeed/clsx) + [tailwind-merge](https://github.com/nicolo-ribaudo/tailwind-merge) | Composição segura de classes CSS condicionais |
 
 ### APIs e Serviços Externos
 
@@ -262,7 +261,8 @@ tocando-pra-valer/
 │   ├── components/                 # Componentes reutilizáveis
 │   │   ├── ChordDiagram.jsx        # Diagrama visual (6 cordas, frets, barre)
 │   │   ├── Metronome.jsx           # Metrônomo: BPM + marcação visual/sonora
-│   │   ├── Navbar.jsx              # Barra de navegação global
+│   │   ├── layout/                 # Cabeçalho, rodapé e moldura de todas as telas
+│   │   ├── ui/                     # Botão, título de página e campo de busca
 │   │   ├── ThemeToggle.jsx         # Alternador dark/light
 │   │   ├── Tuner.jsx               # Afinador via Web Audio API (microfone)
 │   │   ├── UploadCifra.jsx         # Formulário de envio de cifras
@@ -292,13 +292,12 @@ tocando-pra-valer/
 │   ├── utils/
 │   │   └── musicLogic.js           # Transposição, teoria musical
 │   ├── App.jsx                     # Roteador central + layouts + Suspense
-│   ├── index.css                   # Design system: CSS vars + Tailwind + glass
+│   ├── index.css                   # Cores do tema + Tailwind
 │   └── main.jsx                    # Entry point: providers + HashRouter
 ├── .env.example                    # Template de variáveis de ambiente
 ├── CHANGELOG.md                    # Histórico de versões
 ├── index.html                      # HTML base: SEO + anti-FOUC script
 ├── package.json
-├── tailwind.config.js
 ├── vercel.json                     # Rewrite SPA + detecção de Serverless
 └── vite.config.js
 ```
