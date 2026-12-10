@@ -29,15 +29,15 @@ const toWords = (line) =>
     return segments;
   });
 
-export default function Cifra({ texto }) {
+export default function Cifra({ texto, tamanho = 18 }) {
   // Com os acordes em linha própria, o alinhamento exige fonte monoespaçada e nenhuma quebra
   const acordesAcimaDaLetra = !temAcordeEntreColchetes(texto);
 
   return (
     <div
-      className={`overflow-x-auto pb-2 leading-relaxed ${
-        acordesAcimaDaLetra ? "font-mono text-sm sm:text-base" : "text-base sm:text-lg"
-      }`}
+      className={`overflow-x-auto pb-2 leading-relaxed ${acordesAcimaDaLetra ? "font-mono" : ""}`}
+      // A fonte monoespaçada parece maior no mesmo tamanho
+      style={{ fontSize: acordesAcimaDaLetra ? tamanho * 0.875 : tamanho }}
     >
       {texto.split("\n").map((line, lineIndex) => {
         if (!line.trim()) return <div key={lineIndex} className="h-5" />;
@@ -46,8 +46,8 @@ export default function Cifra({ texto }) {
           return (
             <div
               key={lineIndex}
-              className={`${acordesAcimaDaLetra ? "whitespace-pre" : "whitespace-pre-wrap"} ${
-                isChordLine(line) ? COR_ACORDE : ""
+              className={`break-inside-avoid ${acordesAcimaDaLetra ? "whitespace-pre" : "whitespace-pre-wrap"} ${
+                isChordLine(line) ? `break-after-avoid ${COR_ACORDE}` : ""
               }`}
             >
               {line}
@@ -56,12 +56,12 @@ export default function Cifra({ texto }) {
         }
 
         return (
-          <div key={lineIndex} className="flex flex-wrap items-end">
+          <div key={lineIndex} className="flex break-inside-avoid flex-wrap items-end">
             {toWords(line).map((word, wordIndex) => (
               <span key={wordIndex} className="inline-flex items-end whitespace-pre">
                 {word.map(({ chord, text }, segmentIndex) => (
                   <span key={segmentIndex} className="inline-flex flex-col">
-                    {chord && <span className={`pr-1 text-sm ${COR_ACORDE}`}>{chord}</span>}
+                    {chord && <span className={`pr-1 text-[0.85em] ${COR_ACORDE}`}>{chord}</span>}
                     <span className="min-h-[1lh]">{text}</span>
                   </span>
                 ))}

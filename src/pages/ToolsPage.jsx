@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Timer, Guitar, Piano } from "lucide-react";
 import Metronome from "../components/Metronome";
 import Tuner from "../components/Tuner";
@@ -28,7 +28,13 @@ const TOOLS = [
 
 export default function ToolsPage() {
   const [activeTool, setActiveTool] = useState("metronome");
+  const areaRef = useRef(null);
   const atual = TOOLS.find((tool) => tool.id === activeTool);
+
+  const escolher = (id) => {
+    setActiveTool(id);
+    requestAnimationFrame(() => areaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -39,7 +45,7 @@ export default function ToolsPage() {
           <button
             key={id}
             type="button"
-            onClick={() => setActiveTool(id)}
+            onClick={() => escolher(id)}
             aria-pressed={activeTool === id}
             className={`flex flex-col items-center justify-center gap-1 rounded-lg py-3 text-sm font-semibold sm:flex-row sm:gap-2 sm:text-base ${
               activeTool === id ? "bg-brand-blue text-white" : "text-texto hover:bg-fundo"
@@ -51,13 +57,17 @@ export default function ToolsPage() {
         ))}
       </div>
 
-      <div className="flex justify-center">
-        {activeTool === "metronome" && <Metronome />}
-        {activeTool === "tuner" && <Tuner />}
-        {activeTool === "piano" && <VirtualPiano />}
-      </div>
-
-      <p className="mx-auto mt-6 max-w-md text-center text-suave">{atual.dica}</p>
+      <section ref={areaRef} aria-labelledby="nome-da-ferramenta" className="scroll-mt-20">
+        <h2 id="nome-da-ferramenta" className="mb-4 text-center text-2xl font-bold">
+          {atual.name}
+        </h2>
+        <div className="flex justify-center">
+          {activeTool === "metronome" && <Metronome />}
+          {activeTool === "tuner" && <Tuner />}
+          {activeTool === "piano" && <VirtualPiano />}
+        </div>
+        <p className="mx-auto mt-6 max-w-md text-center text-suave">{atual.dica}</p>
+      </section>
     </div>
   );
 }

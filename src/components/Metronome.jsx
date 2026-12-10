@@ -228,7 +228,7 @@ export default function Metronome() {
           className="flex items-center gap-2 px-5 py-3 rounded-xl border border-linha text-texto font-medium hover:bg-faixa"
         >
           <Hand size={18} />
-          Tap
+          Marcar tempo
         </button>
 
         {/* Botão Play/Pause - AZUL */}

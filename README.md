@@ -99,13 +99,16 @@ O **Tocando Pra Valer** nasceu para resolver um problema real: músicos iniciant
 ###  Biblioteca de Cifras
 - Busca em tempo real com `useDeferredValue` (debounce nativo do React 18, sem lodash)
 - Transposição automática de tom com um clique
-- Diagrama do acorde do tom, que acompanha a transposição (dicionário com 30 acordes)
+- Diagrama de violão para cada acorde da música, que acompanha a transposição
+- Tamanho da letra ajustável e rolagem automática em três velocidades
+- Impressão da cifra e download em arquivo de texto, já no tom escolhido
+- Filtros por estilo e por tom
 - Embed de vídeo aula do YouTube diretamente na página da cifra
 - Suporte a cifras enviadas pela comunidade (aprovadas via fluxo admin)
 
 ### Ferramentas Musicais
 - **Metrônomo** — BPM ajustável (60–240) com marcação visual e sonora sincronizadas
-- **Afinador** — Detecção de frequência em tempo real via Web Audio API (microfone)
+- **Afinador**: mostra a nota ouvida pelo microfone e se a corda está alta ou baixa (Web Audio API)
 - **Piano Virtual** — 2 oitavas completas, suporte a clique do mouse e atalhos de teclado:
 
 ```
@@ -205,6 +208,7 @@ Colaborador envia cifra
 │                                                               │
 │  Hooks customizados:                                          │
 │  useClickOutside → fecha dropdowns ao clicar fora            │
+│  useRolagem      → rolagem automática da cifra               │
 └─────────────────────────┬────────────────────────────────────┘
                            │ HTTPS
           ┌────────────────┴──────────────────────────┐
@@ -259,7 +263,10 @@ tocando-pra-valer/
 │   │   ├── logooficial.png
 │   │   └── ...
 │   ├── components/                 # Componentes reutilizáveis
-│   │   ├── ChordDiagram.jsx        # Diagrama visual (6 cordas, frets, barre)
+│   │   ├── BarraCifra.jsx          # Tom, tamanho, rolagem, imprimir e baixar
+│   │   ├── ChordDiagram.jsx        # Diagrama visual (6 cordas)
+│   │   ├── Cifra.jsx               # Acordes sobre a letra
+│   │   ├── Diagramas.jsx           # Todos os acordes da música
 │   │   ├── Metronome.jsx           # Metrônomo: BPM + marcação visual/sonora
 │   │   ├── layout/                 # Cabeçalho, rodapé e moldura de todas as telas
 │   │   ├── ui/                     # Botão, título de página e campo de busca
@@ -270,17 +277,18 @@ tocando-pra-valer/
 │   ├── contexts/
 │   │   └── ThemeContext.jsx        # Context global: tema dark/light
 │   ├── data/
-│   │   ├── chords-db.jsx           # Dicionário de 30 acordes (frets/fingers/barres)
+│   │   ├── acordes.js              # Desenhos dos acordes no braço do violão
 │   │   └── musicas.jsx             # Seed data de músicas local
 │   ├── hooks/
-│   │   └── useClickOutside.js      # Fecha elemento ao clicar fora do ref
+│   │   ├── useClickOutside.js      # Fecha elemento ao clicar fora do ref
+│   │   └── useRolagem.js           # Rolagem automática, com a tela acesa
 │   ├── pages/
 │   │   ├── AdminMusic.jsx          # Admin: gestão do acervo de músicas
 │   │   ├── AdminReviewCifras.jsx   # Admin: aprovação/rejeição de cifras
 │   │   ├── GlobalSearch.jsx        # Busca de letras (Vagalume + Lyrics.ovh)
 │   │   ├── Home.jsx                # Landing page da plataforma
 │   │   ├── PianoPage.jsx           # Página dedicada ao piano virtual
-│   │   ├── Song.jsx                # Cifra individual + diagrama + vídeo
+│   │   ├── Song.jsx                # Cifra, diagramas e vídeo
 │   │   ├── Songs.jsx               # Listagem de cifras + busca em tempo real
 │   │   ├── ToolsPage.jsx           # Hub: Metrônomo | Afinador | Piano
 │   │   └── UploadPage.jsx          # Formulário + guia de envio de cifras
@@ -290,7 +298,9 @@ tocando-pra-valer/
 │   │   ├── geniusAPI.js            # Integração Genius API (planejado)
 │   │   └── vagalume.js             # Busca de letras na API Vagalume
 │   ├── utils/
-│   │   └── musicLogic.js           # Transposição, teoria musical
+│   │   ├── downloadCifra.js        # Cifra em arquivo de texto
+│   │   ├── musicLogic.js           # Transposição e leitura dos acordes
+│   │   └── pitch.js                # Nota a partir do som, para o afinador
 │   ├── App.jsx                     # Roteador central + layouts + Suspense
 │   ├── index.css                   # Cores do tema + Tailwind
 │   └── main.jsx                    # Entry point: providers + HashRouter
@@ -482,6 +492,8 @@ Quatro templates EmailJS para o fluxo completo sem backend próprio:
 
 - [x] Biblioteca de cifras com busca em tempo real (`useDeferredValue`)
 - [x] Transposição automática de tom
+- [x] Diagramas de acordes, tamanho da letra e rolagem automática
+- [x] Impressão e download da cifra
 - [x] Piano virtual com atalhos de teclado
 - [x] Afinador via microfone (Web Audio API)
 - [x] Metrônomo interativo
@@ -497,7 +509,7 @@ Quatro templates EmailJS para o fluxo completo sem backend próprio:
 - [ ] Autenticação de usuários (Supabase Auth)
 - [ ] Cifras favoritas salvas por usuário
 - [ ] Metrônomo integrado dentro da página da cifra
-- [ ] Modo apresentação (tela cheia, scroll automático)
+- [ ] Modo apresentação em tela cheia
 - [ ] PWA — instalável como app no celular
 - [ ] Blog com artigos de SEO (cifras por artista/gênero)
 - [ ] Integração com Spotify para sugestão de cifras
@@ -554,7 +566,7 @@ MIT License — Copyright (c) 2026 Diego Batista Gomes Moraes
 
   [![Instagram](https://img.shields.io/badge/Instagram-@tocandopravaler-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://instagram.com/tocandopravaler)
   [![YouTube](https://img.shields.io/badge/YouTube-@TocandoPraValer-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://youtube.com/@TocandoPraValer)
-  [![WhatsApp](https://img.shields.io/badge/WhatsApp-Contato-25D366?style=flat-square&logo=whatsapp&logoColor=white)](https://wa.me/55999941669)
+  [![WhatsApp](https://img.shields.io/badge/WhatsApp-Contato-25D366?style=flat-square&logo=whatsapp&logoColor=white)](https://wa.me/5527999941669)
 
 </div>
 

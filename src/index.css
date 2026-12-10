@@ -65,6 +65,19 @@
     color: var(--texto);
   }
 
+  @media print {
+    :root,
+    .dark {
+      color-scheme: light;
+      --fundo: #ffffff;
+      --texto: #000000;
+      --suave: #333333;
+      --acorde: #015d8c;
+      --faixa: #ffffff;
+      --linha: #cccccc;
+    }
+  }
+
   button:not(:disabled),
   select {
     cursor: pointer;

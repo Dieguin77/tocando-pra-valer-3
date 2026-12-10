@@ -1,15 +1,24 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Minus, Plus } from "lucide-react";
-import ChordDiagram from "../components/ChordDiagram";
+import { ArrowLeft, MessageCircle } from "lucide-react";
+import BarraCifra from "../components/BarraCifra";
 import Cifra from "../components/Cifra";
-import chordsDB from "../data/chords-db";
+import Diagramas from "../components/Diagramas";
+import Button from "../components/ui/Button";
 import { musicas } from "../data/musicas";
+import { linkWhatsApp } from "../data/site";
+import { useRolagem } from "../hooks/useRolagem";
 import { getCifrasPublicadas } from "../services/cifrasService";
-import { transposeChord, transposeText } from "../utils/musicLogic";
+import { baixarTxt } from "../utils/downloadCifra";
+import { extrairAcordes, transposeChord, transposeText } from "../utils/musicLogic";
 
-const BOTAO_TOM =
-  "flex h-10 w-10 items-center justify-center rounded-lg border border-linha bg-fundo text-texto hover:text-acorde";
+const TAMANHOS = [14, 16, 18, 21, 24, 28];
+const CHAVE_TAMANHO = "tpv-letra";
+
+const tamanhoSalvo = () => {
+  const salvo = Number(localStorage.getItem(CHAVE_TAMANHO));
+  return TAMANHOS.includes(salvo) ? salvo : 18;
+};
 
 // A key remonta a página a cada música, para o tom escolhido não passar de uma para outra
 export default function Song() {
@@ -19,6 +28,9 @@ export default function Song() {
 
 function SongView({ id }) {
   const [semitones, setSemitones] = useState(0);
+  const [tamanho, setTamanho] = useState(tamanhoSalvo);
+  const fimRef = useRef(null);
+  const rolagem = useRolagem(fimRef);
 
   const songData = useMemo(() => {
     const parsedId = Number.parseInt(id, 10);
@@ -36,69 +48,97 @@ function SongView({ id }) {
   }
 
   const tom = songData.tom && semitones ? transposeChord(songData.tom, semitones) : songData.tom;
-  // O dicionário de acordes só tem sustenidos, e transposeChord converte os bemóis
-  const acordeDoTom = songData.tom && chordsDB[transposeChord(songData.tom, semitones)];
+  const texto = transposeText(songData.letra, semitones);
+  // Um dos serviços de envio grava "Não informado" quando o campo fica vazio
+  const compositores = songData.compositores === "Não informado" ? "" : songData.compositores;
+
+  const mudarTamanho = (passo) => {
+    const novo = TAMANHOS[TAMANHOS.indexOf(tamanho) + passo];
+    if (!novo) return;
+    setTamanho(novo);
+    localStorage.setItem(CHAVE_TAMANHO, String(novo));
+  };
+
+  const baixar = () =>
+    baixarTxt({
+      titulo: songData.titulo,
+      artista: songData.artista,
+      compositores,
+      tom,
+      texto,
+      endereco: window.location.href,
+    });
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
-      <Link to="/musicas" className="mb-6 inline-flex items-center text-suave hover:text-acorde">
-        <ArrowLeft size={18} className="mr-2" />
-        Cifras
-      </Link>
+      <article>
+        <Link to="/musicas" className="mb-6 inline-flex items-center text-suave hover:text-acorde print:hidden">
+          <ArrowLeft size={18} className="mr-2" />
+          Cifras
+        </Link>
 
-      <h1 className="text-3xl font-bold sm:text-4xl">{songData.titulo}</h1>
-      <p className="mb-6 mt-1 text-lg text-suave">{songData.artista}</p>
+        <header className="mb-6">
+          <h1 className="text-3xl font-bold sm:text-4xl">{songData.titulo}</h1>
+          <p className="mt-1 text-lg">{songData.artista}</p>
+          {compositores && <p className="text-suave">Composição: {compositores}</p>}
+          {tom && (
+            <p className="text-suave">
+              Tom: <strong className="text-texto">{tom}</strong>
+              {semitones !== 0 && (
+                <>
+                  {" "}
+                  (original {songData.tom}){" "}
+                  <button type="button" className="text-acorde underline print:hidden" onClick={() => setSemitones(0)}>
+                    voltar
+                  </button>
+                </>
+              )}
+            </p>
+          )}
+        </header>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3 rounded-xl bg-faixa p-3">
-        <button
-          type="button"
-          className={BOTAO_TOM}
-          onClick={() => setSemitones((s) => (s - 1) % 12)}
-          aria-label="Descer meio tom"
-        >
-          <Minus size={16} />
-        </button>
-        <span className="font-semibold" aria-live="polite">
-          Tom: {tom || "Original"}
-        </span>
-        <button
-          type="button"
-          className={BOTAO_TOM}
-          onClick={() => setSemitones((s) => (s + 1) % 12)}
-          aria-label="Subir meio tom"
-        >
-          <Plus size={16} />
-        </button>
-        {semitones !== 0 && (
-          <button type="button" className="text-sm text-acorde underline" onClick={() => setSemitones(0)}>
-            Voltar ao tom original
-          </button>
-        )}
-      </div>
+        <Diagramas acordes={extrairAcordes(texto)} />
 
-      {acordeDoTom && (
-        <figure className="mb-8 inline-block text-center">
-          <ChordDiagram chordData={acordeDoTom} />
-          <figcaption className="text-sm text-suave">Acorde do tom ({tom})</figcaption>
-        </figure>
-      )}
+        <div ref={fimRef}>
+          <h2 className="sr-only">Cifra</h2>
+          <Cifra texto={texto} tamanho={tamanho} />
+        </div>
 
-      <h2 className="sr-only">Cifra</h2>
-      <Cifra texto={transposeText(songData.letra, semitones)} />
+        <p className="mt-6 hidden text-sm print:block">Cifra do site Tocando Pra Valer: {window.location.href}</p>
+
+        <BarraCifra
+          tom={tom}
+          onTom={(passo) => setSemitones((s) => (s + passo) % 12)}
+          tamanho={tamanho}
+          onTamanho={mudarTamanho}
+          limites={[TAMANHOS[0], TAMANHOS[TAMANHOS.length - 1]]}
+          rolagem={rolagem}
+          onImprimir={() => window.print()}
+          onBaixar={baixar}
+        />
+      </article>
+
+      <section className="mt-10 rounded-xl bg-faixa p-6 print:hidden">
+        <h2 className="text-xl font-semibold">Quer aprender a tocar essa música?</h2>
+        <Button href={linkWhatsApp(`Olá! Quero aprender a tocar "${songData.titulo}".`)} className="mt-4">
+          <MessageCircle size={20} /> Chamar no WhatsApp
+        </Button>
+      </section>
 
       {songData.youtubeId && (
-        <div className="mt-10">
+        <section className="mt-10 print:hidden">
           <h2 className="mb-4 text-xl font-semibold">Vídeo</h2>
           <div className="aspect-video overflow-hidden rounded-xl border border-linha">
             <iframe
               src={`https://www.youtube.com/embed/${songData.youtubeId}`}
               title={`Vídeo de ${songData.titulo}`}
+              loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
               className="h-full w-full border-0"
             ></iframe>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
