@@ -16,11 +16,14 @@ const ChordDiagram = ({ chordData }) => {
   const stringSpacing = 12; // Espaço entre cordas
   const fretSpacing = 18; // Espaço entre casas
 
+  // Acordes além da 5ª casa são desenhados a partir da primeira casa pressionada
+  const casaBase = Math.max(...frets) > numFrets ? Math.min(...frets.filter((fret) => fret > 0)) : 1;
+
   // Função para desenhar bolinha (dedo)
   const renderDot = (stringIndex, fret) => {
     // stringIndex 0 é a corda grossa (E), desenhamos da esquerda pra direita
     const x = xOffset + stringIndex * stringSpacing;
-    const y = yOffset + fret * fretSpacing - (fretSpacing / 2);
+    const y = yOffset + (fret - casaBase + 1) * fretSpacing - (fretSpacing / 2);
     return <circle key={`dot-${stringIndex}`} cx={x} cy={y} r="4" fill="#00aaff" />;
   };
 
@@ -32,7 +35,7 @@ const ChordDiagram = ({ chordData }) => {
     if (type === 'x') {
       return <text key={`x-${stringIndex}`} x={x} y={y} textAnchor="middle" fill="#ff4444" fontSize="10" fontFamily="Arial">✕</text>;
     }
-    return <circle key={`o-${stringIndex}`} cx={x} cy={y - 3} r="3" stroke="#fff" strokeWidth="1" fill="none" />;
+    return <circle key={`o-${stringIndex}`} cx={x} cy={y - 3} r="3" stroke="#888" strokeWidth="1" fill="none" />;
   };
 
   return (
@@ -60,8 +63,12 @@ const ChordDiagram = ({ chordData }) => {
         />
       ))}
 
-      {/* Pestana (Linha grossa no topo) */}
-      <line x1={xOffset} y1={yOffset} x2={xOffset + stringSpacing * 5} y2={yOffset} stroke="#fff" strokeWidth="3" />
+      {/* Pestana (Linha grossa no topo) ou o número da casa inicial */}
+      {casaBase === 1 ? (
+        <line x1={xOffset} y1={yOffset} x2={xOffset + stringSpacing * 5} y2={yOffset} stroke="#fff" strokeWidth="3" />
+      ) : (
+        <text x={xOffset - 5} y={yOffset + fretSpacing - 6} textAnchor="end" fill="#888" fontSize="10" fontFamily="Arial">{casaBase}ª</text>
+      )}
 
       {/* 2. Desenha os Dedos e Marcadores */}
       {frets.map((fret, stringIndex) => {

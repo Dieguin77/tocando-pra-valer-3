@@ -55,7 +55,7 @@ e o projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 - Biblioteca de cifras com busca em tempo real
-- Diagramas de acordes automáticos (banco com 40+ acordes)
+- Diagramas de acordes automáticos (banco com 30 acordes)
 - Transposição de tom com um clique
 - Sistema de upload de cifras pela comunidade
 - Revisão e aprovação de cifras pelo administrador

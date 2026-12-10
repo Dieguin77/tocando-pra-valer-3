@@ -99,8 +99,7 @@ O **Tocando Pra Valer** nasceu para resolver um problema real: músicos iniciant
 ###  Biblioteca de Cifras
 - Busca em tempo real com `useDeferredValue` (debounce nativo do React 18, sem lodash)
 - Transposição automática de tom com um clique
-- Diagramas visuais de acordes (banco com 40+ acordes para guitarra/violão)
-- Busca de letra integrada à API Vagalume com fallback automático para Lyrics.ovh
+- Diagrama do acorde do tom, que acompanha a transposição (dicionário com 30 acordes)
 - Embed de vídeo aula do YouTube diretamente na página da cifra
 - Suporte a cifras enviadas pela comunidade (aprovadas via fluxo admin)
 
@@ -271,7 +270,7 @@ tocando-pra-valer/
 │   ├── contexts/
 │   │   └── ThemeContext.jsx        # Context global: tema dark/light
 │   ├── data/
-│   │   ├── chords-db.jsx           # Banco de 40+ acordes (frets/fingers/barres)
+│   │   ├── chords-db.jsx           # Dicionário de 30 acordes (frets/fingers/barres)
 │   │   └── musicas.jsx             # Seed data de músicas local
 │   ├── hooks/
 │   │   └── useClickOutside.js      # Fecha elemento ao clicar fora do ref

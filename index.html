@@ -71,9 +71,10 @@
           }
           const apply = (el) => {
             if (!el) return;
-            if (theme === 'dark') el.classList.add('dark-mode');
-            else el.classList.remove('dark-mode');
+            el.classList.toggle('dark', theme === 'dark');
+            el.classList.toggle('dark-mode', theme === 'dark');
           };
+          document.documentElement.setAttribute('data-theme', theme);
           apply(document.documentElement);
           if (document.body) apply(document.body);
           else document.addEventListener('DOMContentLoaded', () => apply(document.body));
