@@ -1,11 +1,34 @@
 import { useState } from 'react';
-import { Music, Mic, FileText, Send, Loader2, CheckCircle, AlertCircle, Info, Cloud, CloudOff, Mail } from 'lucide-react';
+import { Music, Mic, FileText, Send, Loader2, CheckCircle, AlertCircle, Info, Mail, MessageCircle } from 'lucide-react';
+import { linkWhatsApp } from '../data/site';
 import { enviarCifra, getBackendInfo } from '../services/cifrasService';
 import { enviarConfirmacao, notificarAdminNovaCifra } from '../services/emailService';
 
-export default function UploadCifra({ onCifraSubmitted }) {
-  const backendInfo = getBackendInfo();
-  
+const MENSAGEM_CIFRA = 'Olá! Quero enviar uma cifra para o Tocando Pra Valer.\nTítulo:\nArtista:\nTom:\nCifra:';
+
+// Sem servidor configurado o texto da cifra ficaria só no navegador de quem envia
+export default function UploadCifra() {
+  return getBackendInfo().isConfigured ? <FormularioCifra /> : <EnvioPorWhatsApp />;
+}
+
+function EnvioPorWhatsApp() {
+  return (
+    <div className="bg-white rounded-xl border border-gray-100 p-6">
+      <h2 className="text-xl font-semibold text-gray-900 mb-2">Envie pelo WhatsApp</h2>
+      <p className="text-gray-600 mb-6">Mande o título, o artista, o tom e a cifra numa mensagem.</p>
+      <a
+        href={linkWhatsApp(MENSAGEM_CIFRA)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+      >
+        <MessageCircle size={20} /> Enviar pelo WhatsApp
+      </a>
+    </div>
+  );
+}
+
+function FormularioCifra() {
   const [formData, setFormData] = useState({
     titulo: '',
     artista: '',
@@ -102,10 +125,6 @@ export default function UploadCifra({ onCifraSubmitted }) {
         email: '',
       });
 
-      if (onCifraSubmitted) {
-        onCifraSubmitted(result.cifra);
-      }
-
       setTimeout(() => {
         setSuccess(false);
         setOfflineMode(false);
@@ -125,30 +144,10 @@ export default function UploadCifra({ onCifraSubmitted }) {
   return (
     <div className="bg-white rounded-xl border border-gray-100 p-6">
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-1">
-          <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-            <Music size={22} className="text-blue-500" />
-            Enviar Cifra
-          </h2>
-          {/* Indicador de Backend */}
-          <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
-            backendInfo.isConfigured 
-              ? 'bg-green-50 text-green-600' 
-              : 'bg-amber-50 text-amber-600'
-          }`}>
-            {backendInfo.isConfigured ? (
-              <>
-                <Cloud size={14} />
-                <span>Sincronizado</span>
-              </>
-            ) : (
-              <>
-                <CloudOff size={14} />
-                <span>Modo Local</span>
-              </>
-            )}
-          </div>
-        </div>
+        <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2 mb-1">
+          <Music size={22} className="text-blue-500" />
+          Enviar Cifra
+        </h2>
         <p className="text-gray-500 text-sm">
           Compartilhe suas cifras com a comunidade
         </p>
@@ -164,13 +163,13 @@ export default function UploadCifra({ onCifraSubmitted }) {
           <div>
             <span className={offlineMode ? 'text-amber-700' : 'text-green-700'}>
               {offlineMode 
-                ? 'Cifra salva localmente (modo offline) 📱'
+                ? 'Não foi possível enviar agora. A cifra ficou salva só neste navegador.'
                 : 'Cifra enviada com sucesso! Obrigado por contribuir 🎵'
               }
             </span>
             {offlineMode && (
               <p className="text-xs text-amber-600 mt-1">
-                Será sincronizada quando o backend estiver configurado.
+                Tente de novo mais tarde ou mande pelo WhatsApp.
               </p>
             )}
           </div>

@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { Globe, Instagram, MessageCircle, Youtube, ChevronDown, Wrench, BookOpen, Send, Music, Play, Brain, Smile, Users, ArrowRight } from "lucide-react";
+import { Globe, Instagram, MessageCircle, Youtube, ChevronDown, Wrench, BookOpen, Send, Music, Play, ArrowRight } from "lucide-react";
 import { useClickOutside } from "../hooks/useClickOutside";
+import { linkWhatsApp } from "../data/site";
 
 // --- IMPORTAÇÃO DAS IMAGENS ---
 import imgAdolescente from "../assets/adolescente-tocando.jpg";
@@ -95,7 +96,6 @@ export default function Home() {
               )}
             </div>
             
-            <button onClick={() => scrollToSection('beneficios')} className="text-gray-600 hover:text-blue-500 transition-colors cursor-pointer">Benefícios</button>
             <button onClick={() => scrollToSection('videos')} className="text-gray-600 hover:text-blue-500 transition-colors cursor-pointer">Vídeos</button>
           </div>
           
@@ -176,12 +176,13 @@ export default function Home() {
               Começar Agora
               <ArrowRight size={20} />
             </Link>
-            <a 
-              href="#beneficios" 
-              className="inline-flex items-center justify-center px-8 py-4 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:border-gray-300 transition-colors"
+            <button
+              type="button"
+              onClick={() => scrollToSection('videos')}
+              className="inline-flex items-center justify-center px-8 py-4 rounded-lg font-semibold border-2 border-gray-200 text-gray-700 hover:border-gray-300 transition-colors cursor-pointer"
             >
-              Saber Mais
-            </a>
+              Ver os vídeos
+            </button>
           </div>
         </div>
       </section>
@@ -204,42 +205,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- BENEFÍCIOS CLEAN --- */}
-      <section id="beneficios" className="py-20 px-4 bg-gray-50">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
-            <span className="inline-block px-4 py-2 bg-blue-50 text-blue-600 rounded-full text-sm font-medium mb-4">
-              Ciência + Música
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              A Música Transforma Vidas
-            </h2>
-            <p className="text-gray-600 text-lg">
-              O que a ciência diz sobre aprender um instrumento
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { icon: Brain, title: 'Poder Cerebral', desc: 'Aumenta a memória e a capacidade de foco em até 40%.' },
-              { icon: Smile, title: 'Zero Estresse', desc: 'Tocar reduz o cortisol instantaneamente.' },
-              { icon: Users, title: 'Conexão Social', desc: 'Quem toca nunca está sozinho. A música une pessoas.' },
-            ].map((item, i) => (
-              <div 
-                key={i}
-                className="bg-white p-8 rounded-xl border border-gray-100 hover:shadow-md transition-shadow"
-              >
-                <div className="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center mb-6">
-                  <item.icon size={28} className="text-blue-500" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">{item.title}</h3>
-                <p className="text-gray-600">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* --- FUNCIONALIDADES --- */}
       <section className="py-20 px-4">
         <div className="max-w-5xl mx-auto">
@@ -256,8 +221,7 @@ export default function Home() {
               <div className="space-y-6">
                 {[
                   { icon: Music, title: 'Transposição Inteligente', desc: 'Mude o tom com um clique.' },
-                  { icon: BookOpen, title: 'Diagramas de Acordes', desc: 'Veja o acorde exato no braço.' },
-                  { icon: Play, title: 'Modo Palco', desc: 'Design limpo para tocar ao vivo.' },
+                  { icon: BookOpen, title: 'Diagramas de Acordes', desc: 'Veja no braço o acorde do tom.' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -275,7 +239,7 @@ export default function Home() {
             <div>
               <img
                 src={imgHomem}
-                alt="Músico usando o app"
+                alt="Músico tocando violão"
                 loading="lazy"
                 decoding="async"
                 className="rounded-2xl w-full h-auto object-cover shadow-lg"
@@ -296,7 +260,7 @@ export default function Home() {
               Veja na Prática
             </h2>
             <p className="text-gray-600 text-lg">
-              Assista a demonstrações exclusivas
+              Vídeos do canal Tocando Pra Valer
             </p>
           </div>
           
@@ -331,7 +295,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Nossa Comunidade
+              Música em qualquer idade
             </h2>
           </div>
           
@@ -401,7 +365,7 @@ export default function Home() {
             </a>
 
             <a
-              href="https://wa.me/55999941669"
+              href={linkWhatsApp()}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Falar pelo WhatsApp"
