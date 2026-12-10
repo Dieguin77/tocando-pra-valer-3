@@ -18,7 +18,8 @@ Não há testes nem TypeScript: a verificação é `npm run lint` + `npm run bui
 ## Deploy
 
 - Produção é a Vercel (https://tocando-pra-valer3-0.vercel.app). `api/proxy.js` é uma Serverless Function e `vercel.json` reescreve tudo que não é `/api/` para `/`.
-- `.github/workflows/deploy.yml` roda a cada push na `main` e falha na publicação: o GitHub Pages está configurado para servir a branch `gh-pages`, não o GitHub Actions. A `gh-pages` guarda uma versão antiga do site.
+- `.github/workflows/deploy.yml` roda a cada push na `main` e também publica no GitHub Pages (https://dieguin77.github.io/tocando-pra-valer-3/), que serve o site numa subpasta e não tem o `/api/proxy`. Por isso `base` em `vite.config.js` precisa continuar `'./'`.
+- A configuração do Pages no repositório ainda aponta para a branch `gh-pages`, que guarda uma versão antiga do site: depois de publicar, confira as duas URLs.
 
 ## Arquitetura
 
