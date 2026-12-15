@@ -1,57 +1,18 @@
-// src/services/geniusAPI.js
+import { pedirAdmin } from './adminApi';
 
-const GENIUS_API_BASE = 'https://api.genius.com';
-
-// Para usar esta API, você precisa:
-// 1. Ir em https://genius.com/api-clients
-// 2. Criar uma conta e gerar um token
-// 3. Adicionar o token em um arquivo .env:
-//    VITE_GENIUS_ACCESS_TOKEN=seu_token_aqui
-
-const GENIUS_ACCESS_TOKEN = import.meta.env.VITE_GENIUS_ACCESS_TOKEN;
+// A busca passa por /api/admin, que guarda o token na Vercel (GENIUS_ACCESS_TOKEN).
+// Token em variável VITE_ iria para o JavaScript público do site.
 
 /**
  * Busca música no Genius
  * @param {string} title - Título da música
  * @param {string} artist - Artista
- * @returns {Promise<Object>} Dados da música
+ * @returns {Promise<Object|null>} Dados da música
  */
 export const searchSongOnGenius = async (title, artist) => {
-  if (!GENIUS_ACCESS_TOKEN) {
-    console.warn('VITE_GENIUS_ACCESS_TOKEN não configurado. Adicione em seu .env');
-    return null;
-  }
-
   try {
-    const query = `${title} ${artist}`;
-    const response = await fetch(
-      `${GENIUS_API_BASE}/search?q=${encodeURIComponent(query)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${GENIUS_ACCESS_TOKEN}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Erro na API Genius: ${response.status}`);
-    }
-
-    const data = await response.json();
-    
-    if (!data.response || !data.response.hits || data.response.hits.length === 0) {
-      return null;
-    }
-
-    // Retorna o primeiro resultado
-    const hit = data.response.hits[0];
-    return {
-      titulo: hit.result.title,
-      artista: hit.result.primary_artist?.name,
-      url: hit.result.url,
-      imagem: hit.result.song_art_image_url,
-      compositores: hit.result.primary_artist?.name || 'Desconhecido',
-    };
+    const { hit } = await pedirAdmin('genius', { query: `${title} ${artist}` });
+    return hit;
   } catch (error) {
     console.error('Erro ao buscar música no Genius:', error);
     return null;
@@ -72,7 +33,7 @@ export const enrichSongsWithGeniusData = async (musicas) => {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const geniusData = await searchSongOnGenius(musica.titulo, musica.artista);
-      
+
       if (geniusData) {
         enrichedMusicas.push({
           ...musica,
@@ -102,7 +63,7 @@ export const getLyricsFromGenius = async (_url) => {
     // Esta é uma operação complexa que requer backend
     // Genius não fornece letras via API por razões legais
     // Você precisa fazer parsing do HTML da página
-    
+
     console.warn('Para obter letras do Genius, use um serviço backend');
     return null;
   } catch (error) {

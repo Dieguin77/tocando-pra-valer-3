@@ -4,20 +4,17 @@ import ThemeToggle from '../components/ThemeToggle';
 import { 
   Guitar, Clock, CheckCircle, XCircle, PartyPopper, Piano, BarChart2, 
   Calendar, ChevronDown, ChevronRight, Trash2, ArrowLeft, MailX,
-  Cloud, CloudOff, RefreshCw, Loader2
+  Cloud, RefreshCw, Loader2
 } from 'lucide-react';
-import { 
-  buscarCifras, 
-  aprovarCifra as aprovarCifraService, 
-  rejeitarCifra as rejeitarCifraService, 
-  deletarCifra as deletarCifraService,
-  getBackendInfo 
+import {
+  buscarCifras,
+  aprovarCifra as aprovarCifraService,
+  rejeitarCifra as rejeitarCifraService,
+  deletarCifra as deletarCifraService
 } from '../services/cifrasService';
 import './AdminReviewCifras.css';
 
 export default function AdminReviewCifras() {
-  const backendInfo = getBackendInfo();
-  
   const [cifrasPendentes, setCifrasPendentes] = useState([]);
   const [cifrasAprovadas, setCifrasAprovadas] = useState([]);
   const [cifrasRejeitadas, setCifrasRejeitadas] = useState([]);
@@ -120,22 +117,9 @@ export default function AdminReviewCifras() {
           
           {/* Indicador de Backend + Refresh */}
           <div className="flex items-center gap-3">
-            <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${
-              backendInfo.isConfigured 
-                ? 'bg-green-100 text-green-700' 
-                : 'bg-amber-100 text-amber-700'
-            }`}>
-              {backendInfo.isConfigured ? (
-                <>
-                  <Cloud size={14} />
-                  <span>Backend: {backendInfo.backend}</span>
-                </>
-              ) : (
-                <>
-                  <CloudOff size={14} />
-                  <span>Modo Local</span>
-                </>
-              )}
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
+              <Cloud size={14} />
+              <span>Supabase via API da Vercel</span>
             </div>
             
             <button
