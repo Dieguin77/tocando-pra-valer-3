@@ -23,6 +23,8 @@
  *    - Usado automaticamente se nenhum backend configurado
  */
 
+import { pedirAdmin } from './adminApi';
+
 // =============================================================================
 // CONFIGURAÇÃO DE BACKENDS
 // =============================================================================
@@ -163,23 +165,6 @@ const googleSheetsSubmit = async (cifra) => {
   return await response.json();
 };
 
-const googleSheetsGet = async (status = null) => {
-  const webappUrl = import.meta.env.VITE_GOOGLE_SHEETS_WEBAPP_URL;
-  
-  const response = await fetch(webappUrl);
-  if (!response.ok) {
-    throw new Error('Falha ao buscar do Google Sheets');
-  }
-
-  const data = await response.json();
-  
-  if (status) {
-    return data.filter(cifra => cifra.status === status);
-  }
-  
-  return data;
-};
-
 // =============================================================================
 // 3. SUPABASE - Database completo com realtime
 // =============================================================================
@@ -211,14 +196,21 @@ const googleSheetsGet = async (status = null) => {
  * -- Habilitar RLS (Row Level Security)
  * ALTER TABLE cifras ENABLE ROW LEVEL SECURITY;
  * 
- * -- Policy para leitura (todos podem ler aprovadas)
+ * DO $$ DECLARE politica RECORD; BEGIN
+ *   FOR politica IN SELECT policyname FROM pg_policies
+ *     WHERE schemaname = 'public' AND tablename = 'cifras'
+ *   LOOP EXECUTE format('DROP POLICY %I ON public.cifras', politica.policyname); END LOOP;
+ * END $$;
  * CREATE POLICY "Cifras aprovadas são públicas" ON cifras
  *   FOR SELECT USING (status = 'aprovado');
- * 
- * -- Policy para inserção (todos podem enviar)
  * CREATE POLICY "Todos podem enviar cifras" ON cifras
- *   FOR INSERT WITH CHECK (true);
- * 
+ *   FOR INSERT WITH CHECK (status = 'pendente');
+ * REVOKE ALL ON public.cifras FROM anon, authenticated;
+ * GRANT INSERT ON public.cifras TO anon;
+ * GRANT SELECT (id, titulo, artista, compositor, tom, dificuldade, cifra,
+ *   comentarios, data_criacao, status, data_aprovacao) ON public.cifras TO anon;
+ * GRANT ALL ON public.cifras TO service_role;
+ *
  * 3. Pegue a URL e anon key em Settings > API
  * 4. Configure em VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
  */
@@ -226,6 +218,8 @@ const googleSheetsGet = async (status = null) => {
 const supabaseClient = () => {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+  // Chaves sb_publishable_ não são JWT: vão só no cabeçalho apikey
+  const autorizacao = key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` };
   
   return {
     from: (table) => ({
@@ -235,7 +229,7 @@ const supabaseClient = () => {
           headers: {
             'Content-Type': 'application/json',
             'apikey': key,
-            'Authorization': `Bearer ${key}`,
+            ...autorizacao,
             'Prefer': 'return=minimal',
           },
           body: JSON.stringify(data),
@@ -248,60 +242,6 @@ const supabaseClient = () => {
         
         return { data: null, error: null };
       },
-      select: async (columns = '*') => {
-        const response = await fetch(`${url}/rest/v1/${table}?select=${columns}`, {
-          headers: {
-            'apikey': key,
-            'Authorization': `Bearer ${key}`,
-          },
-        });
-        
-        if (!response.ok) {
-          const error = await response.json();
-          return { data: null, error };
-        }
-        
-        const data = await response.json();
-        return { data, error: null };
-      },
-      update: async (data) => ({
-        eq: async (column, value) => {
-          const response = await fetch(`${url}/rest/v1/${table}?${column}=eq.${value}`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': key,
-              'Authorization': `Bearer ${key}`,
-            },
-            body: JSON.stringify(data),
-          });
-          
-          if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Erro ao atualizar');
-          }
-          
-          return { error: null };
-        },
-      }),
-      delete: async () => ({
-        eq: async (column, value) => {
-          const response = await fetch(`${url}/rest/v1/${table}?${column}=eq.${value}`, {
-            method: 'DELETE',
-            headers: {
-              'apikey': key,
-              'Authorization': `Bearer ${key}`,
-            },
-          });
-          
-          if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Erro ao deletar');
-          }
-          
-          return { error: null };
-        },
-      }),
     }),
   };
 };
@@ -323,49 +263,6 @@ const supabaseSubmit = async (cifra) => {
     musico_email: cifra.musicoEmail || null,
   });
 
-  if (error) throw error;
-  
-  return { success: true };
-};
-
-const supabaseGet = async (status = null) => {
-  const client = supabaseClient();
-  
-  const { data, error } = await client.from('cifras').select('*');
-  
-  if (error) throw error;
-  
-  if (status) {
-    return data.filter(cifra => cifra.status === status);
-  }
-  
-  return data;
-};
-
-const supabaseUpdate = async (id, updates) => {
-  const client = supabaseClient();
-  
-  const updateData = {
-    ...updates,
-    ...(updates.status === 'aprovado' && { data_aprovacao: new Date().toISOString() }),
-    ...(updates.status === 'rejeitado' && { 
-      data_rejeicao: new Date().toISOString(),
-      motivo_rejeicao: updates.motivoRejeicao,
-    }),
-  };
-
-  const { error } = await (await client.from('cifras').update(updateData)).eq('id', id);
-  
-  if (error) throw error;
-  
-  return { success: true };
-};
-
-const supabaseDelete = async (id) => {
-  const client = supabaseClient();
-  
-  const { error } = await (await client.from('cifras').delete()).eq('id', id);
-  
   if (error) throw error;
   
   return { success: true };
@@ -404,55 +301,6 @@ const localStorageGet = (status = null) => {
     default:
       return [];
   }
-};
-
-const localStorageUpdate = (id, updates) => {
-  // Encontrar a cifra em pendentes
-  const pendentes = JSON.parse(localStorage.getItem('cifrasPendentes') || '[]');
-  const cifraIndex = pendentes.findIndex(c => c.id === id);
-  
-  if (cifraIndex === -1) return { success: false };
-  
-  const cifra = pendentes[cifraIndex];
-  
-  // Se está aprovando
-  if (updates.status === 'aprovado') {
-    const novasPendentes = pendentes.filter(c => c.id !== id);
-    localStorage.setItem('cifrasPendentes', JSON.stringify(novasPendentes));
-    
-    const aprovadas = JSON.parse(localStorage.getItem('cifrasAprovadas') || '[]');
-    aprovadas.push({
-      ...cifra,
-      ...updates,
-      dataAprovacao: new Date().toISOString(),
-    });
-    localStorage.setItem('cifrasAprovadas', JSON.stringify(aprovadas));
-  }
-  
-  // Se está rejeitando
-  if (updates.status === 'rejeitado') {
-    const novasPendentes = pendentes.filter(c => c.id !== id);
-    localStorage.setItem('cifrasPendentes', JSON.stringify(novasPendentes));
-    
-    const rejeitadas = JSON.parse(localStorage.getItem('cifrasRejeitadas') || '[]');
-    rejeitadas.push({
-      ...cifra,
-      ...updates,
-      dataRejeicao: new Date().toISOString(),
-    });
-    localStorage.setItem('cifrasRejeitadas', JSON.stringify(rejeitadas));
-  }
-  
-  return { success: true };
-};
-
-const localStorageDelete = (id, tipo) => {
-  const key = tipo === 'aprovado' ? 'cifrasAprovadas' : 'cifrasRejeitadas';
-  const cifras = JSON.parse(localStorage.getItem(key) || '[]');
-  const novas = cifras.filter(c => c.id !== id);
-  localStorage.setItem(key, JSON.stringify(novas));
-  
-  return { success: true };
 };
 
 // =============================================================================
@@ -501,19 +349,6 @@ export const enviarCifra = async (cifraData) => {
     };
   } catch (error) {
     console.error(`❌ Erro ao enviar cifra via ${ACTIVE_BACKEND}:`, error);
-    
-    // Fallback para localStorage se backend falhar
-    if (ACTIVE_BACKEND !== BACKENDS.LOCAL) {
-      console.log('⚠️ Usando fallback localStorage');
-      await localStorageSubmit(cifra);
-      return {
-        success: true,
-        cifra,
-        message: 'Cifra salva localmente (modo offline).',
-        offline: true,
-      };
-    }
-    
     throw error;
   }
 };
@@ -524,22 +359,8 @@ export const enviarCifra = async (cifraData) => {
  * @returns {Promise<Array>} - Lista de cifras
  */
 export const buscarCifras = async (status = null) => {
-  try {
-    switch (ACTIVE_BACKEND) {
-      case BACKENDS.GOOGLE_SHEETS:
-        return await googleSheetsGet(status);
-      
-      case BACKENDS.SUPABASE:
-        return await supabaseGet(status);
-      
-      default:
-        return localStorageGet(status);
-    }
-  } catch (error) {
-    console.error('Erro ao buscar cifras:', error);
-    // Fallback para localStorage
-    return localStorageGet(status);
-  }
+  if (!status) throw new Error('Informe o status das cifras.');
+  return pedirAdmin('list', { status });
 };
 
 /**
@@ -548,20 +369,7 @@ export const buscarCifras = async (status = null) => {
  * @returns {Promise<Object>} - Resultado
  */
 export const aprovarCifra = async (id) => {
-  try {
-    const updates = { status: 'aprovado' };
-    
-    switch (ACTIVE_BACKEND) {
-      case BACKENDS.SUPABASE:
-        return await supabaseUpdate(id, updates);
-      
-      default:
-        return localStorageUpdate(id, updates);
-    }
-  } catch (error) {
-    console.error('Erro ao aprovar cifra:', error);
-    throw error;
-  }
+  return pedirAdmin('approve', { id });
 };
 
 /**
@@ -571,23 +379,7 @@ export const aprovarCifra = async (id) => {
  * @returns {Promise<Object>} - Resultado
  */
 export const rejeitarCifra = async (id, motivo) => {
-  try {
-    const updates = { 
-      status: 'rejeitado',
-      motivoRejeicao: motivo,
-    };
-    
-    switch (ACTIVE_BACKEND) {
-      case BACKENDS.SUPABASE:
-        return await supabaseUpdate(id, updates);
-      
-      default:
-        return localStorageUpdate(id, updates);
-    }
-  } catch (error) {
-    console.error('Erro ao rejeitar cifra:', error);
-    throw error;
-  }
+  return pedirAdmin('reject', { id, motivo });
 };
 
 /**
@@ -597,18 +389,7 @@ export const rejeitarCifra = async (id, motivo) => {
  * @returns {Promise<Object>} - Resultado
  */
 export const deletarCifra = async (id, tipo) => {
-  try {
-    switch (ACTIVE_BACKEND) {
-      case BACKENDS.SUPABASE:
-        return await supabaseDelete(id);
-      
-      default:
-        return localStorageDelete(id, tipo);
-    }
-  } catch (error) {
-    console.error('Erro ao deletar cifra:', error);
-    throw error;
-  }
+  return pedirAdmin('delete', { id, tipo });
 };
 
 /**
@@ -620,7 +401,7 @@ export const getBackendInfo = () => ({
   isConfigured: ACTIVE_BACKEND !== BACKENDS.LOCAL,
   features: {
     sync: ACTIVE_BACKEND === BACKENDS.SUPABASE || ACTIVE_BACKEND === BACKENDS.GOOGLE_SHEETS,
-    realtime: ACTIVE_BACKEND === BACKENDS.SUPABASE,
+    realtime: false,
     email: ACTIVE_BACKEND === BACKENDS.FORMSPREE,
   },
 });

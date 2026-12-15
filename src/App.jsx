@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import { initEmailJS } from "./services/emailService";
 import Layout from "./components/layout/Layout";
 import Button from "./components/ui/Button";
+import AdminGate from "./components/AdminGate";
 
 // Cada página vira um pedaço separado do build, carregado sob demanda
 const Home = lazy(() => import("./pages/Home"));
@@ -38,8 +39,8 @@ export default function App() {
         <Route path="/piano" element={<PianoPage />} />
         <Route path="/busca-global" element={<GlobalSearch />} />
         <Route path="/upload" element={<UploadPage />} />
-        <Route path="/admin/musicas" element={<AdminMusic />} />
-        <Route path="/admin/revisar-cifras" element={<AdminReviewCifras />} />
+        <Route path="/admin/musicas" element={<AdminGate><AdminMusic /></AdminGate>} />
+        <Route path="/admin/revisar-cifras" element={<AdminGate><AdminReviewCifras /></AdminGate>} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

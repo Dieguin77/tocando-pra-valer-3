@@ -40,7 +40,6 @@ function FormularioCifra() {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [offlineMode, setOfflineMode] = useState(false);
 
   const dificuldades = ['Fácil', 'Intermediário', 'Difícil'];
   const tons = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -82,15 +81,11 @@ function FormularioCifra() {
     }
 
     setLoading(true);
-    setOfflineMode(false);
+    setErrors({});
 
     try {
       // Usar o novo serviço de cifras
       const result = await enviarCifra(formData);
-
-      if (result.offline) {
-        setOfflineMode(true);
-      }
 
       // Enviar e-mail de confirmação se o cliente informou o e-mail
       if (formData.email) {
@@ -122,13 +117,10 @@ function FormularioCifra() {
         email: '',
       });
 
-      setTimeout(() => {
-        setSuccess(false);
-        setOfflineMode(false);
-      }, 5000);
+      setTimeout(() => setSuccess(false), 5000);
     } catch (error) {
       console.error('Erro ao enviar cifra:', error);
-      setErrors({ submit: 'Erro ao enviar cifra. Tente novamente.' });
+      setErrors({ submit: 'Não foi possível enviar agora. O texto continua aqui: tente de novo mais tarde ou mande pelo WhatsApp.' });
     } finally {
       setLoading(false);
     }
@@ -141,25 +133,9 @@ function FormularioCifra() {
   return (
     <div>
       {success && (
-        <div className={`flex items-center gap-3 p-4 rounded-lg mb-6 ${
-          offlineMode 
-            ? 'border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100'
-            : 'border border-green-300 bg-green-50 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-100'
-        }`}>
+        <div className="mb-6 flex items-center gap-3 rounded-lg border border-green-300 bg-green-50 p-4 text-green-900 dark:border-green-700 dark:bg-green-950 dark:text-green-100">
           <CheckCircle size={20} className="shrink-0" />
-          <div>
-            <span>
-              {offlineMode 
-                ? 'Não foi possível enviar agora. A cifra ficou salva só neste navegador.'
-                : 'Cifra enviada com sucesso! Obrigado por contribuir 🎵'
-              }
-            </span>
-            {offlineMode && (
-              <p className="mt-1 text-xs">
-                Tente de novo mais tarde ou mande pelo WhatsApp.
-              </p>
-            )}
-          </div>
+          <span>Cifra enviada com sucesso! Obrigado por contribuir 🎵</span>
         </div>
       )}
 
