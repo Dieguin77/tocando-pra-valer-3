@@ -26,7 +26,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "URL inválida." });
   }
 
-  if (target.protocol !== "https:" || !ALLOWED_HOSTS.includes(target.hostname)) {
+  if (
+    target.protocol !== "https:" ||
+    target.username ||
+    target.password ||
+    (target.port && target.port !== "443") ||
+    !ALLOWED_HOSTS.includes(target.hostname)
+  ) {
     return res.status(403).json({ error: "Host não permitido." });
   }
 
@@ -34,11 +40,20 @@ export default async function handler(req, res) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 12000);
 
-    const upstream = await fetch(target.toString(), {
-      headers: { "User-Agent": "tocando-pra-valer/1.0", Accept: "*/*" },
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
+    let upstream;
+    try {
+      upstream = await fetch(target.toString(), {
+        headers: { "User-Agent": "tocando-pra-valer/1.0", Accept: "*/*" },
+        signal: controller.signal,
+        redirect: "manual",
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (upstream.status >= 300 && upstream.status < 400) {
+      return res.status(502).json({ error: "Redirecionamento da API de origem bloqueado." });
+    }
 
     const body = await upstream.text();
 
