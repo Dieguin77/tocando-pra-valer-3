@@ -62,7 +62,7 @@ npm run lint     # ESLint
 ## Variáveis de Ambiente (.env)
 ```env
 VITE_VAGALUME_API_KEY=       # API de letras
-VITE_GENIUS_ACCESS_TOKEN=    # API de metadados
+GENIUS_ACCESS_TOKEN=    # API de metadados, só no servidor (Vercel), sem VITE_
 VITE_EMAILJS_SERVICE_ID=     # Sistema de emails
 VITE_EMAILJS_PUBLIC_KEY=
 VITE_ADMIN_EMAIL=

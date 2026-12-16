@@ -12,16 +12,18 @@ export default function Metronome() {
   
   const audioContextRef = useRef(null);
   const intervalRef = useRef(null);
+  const luzesRef = useRef([]);
+  // Lidos a cada batida, para mudar o andamento sem reiniciar o metrônomo
+  const bpmRef = useRef(bpm);
+  const compassoRef = useRef(beatsPerMeasure);
+  bpmRef.current = bpm;
+  compassoRef.current = beatsPerMeasure;
 
   // Frequências dos sons
   const CLICK_FREQ = 1000;
   const ACCENT_FREQ = 1500;
 
-  const playClick = useCallback((isAccent = false) => {
-    if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
+  const playClick = useCallback((quando, isAccent) => {
     const ctx = audioContextRef.current;
     const oscillator = ctx.createOscillator();
     const gainNode = ctx.createGain();
@@ -29,44 +31,50 @@ export default function Metronome() {
     oscillator.type = "sine";
     oscillator.frequency.value = isAccent ? ACCENT_FREQ : CLICK_FREQ;
 
-    gainNode.gain.setValueAtTime(0.5, ctx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+    gainNode.gain.setValueAtTime(0.5, quando);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, quando + 0.1);
 
     oscillator.connect(gainNode);
     gainNode.connect(ctx.destination);
 
-    oscillator.start(ctx.currentTime);
-    oscillator.stop(ctx.currentTime + 0.1);
+    oscillator.start(quando);
+    oscillator.stop(quando + 0.1);
   }, []);
 
-  const startMetronome = useCallback(() => {
-    if (audioContextRef.current?.state === 'suspended') {
-      audioContextRef.current.resume();
-    }
-    
-    const interval = (60 / bpm) * 1000;
-    let currentBeat = 0;
+  const parar = useCallback(() => {
+    clearInterval(intervalRef.current);
+    luzesRef.current.forEach(clearTimeout);
+    luzesRef.current = [];
+  }, []);
 
-    const tick = () => {
-      const isAccent = currentBeat === 0;
-      playClick(isAccent);
-      setBeat(currentBeat);
-      currentBeat = (currentBeat + 1) % beatsPerMeasure;
-    };
+  // As batidas são marcadas no relógio do áudio, que não atrasa como o setInterval
+  const startMetronome = () => {
+    audioContextRef.current ??= new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = audioContextRef.current;
+    ctx.resume();
 
-    tick();
-    intervalRef.current = setInterval(tick, interval);
+    let proxima = ctx.currentTime + 0.05;
+    let tempo = 0;
+
+    intervalRef.current = setInterval(() => {
+      proxima = Math.max(proxima, ctx.currentTime);
+      while (proxima < ctx.currentTime + 0.1) {
+        const atual = tempo % compassoRef.current;
+        playClick(proxima, atual === 0);
+        luzesRef.current.push(setTimeout(() => setBeat(atual), (proxima - ctx.currentTime) * 1000));
+        proxima += 60 / bpmRef.current;
+        tempo = atual + 1;
+      }
+      luzesRef.current = luzesRef.current.slice(-4);
+    }, 25);
     setIsPlaying(true);
-  }, [bpm, beatsPerMeasure, playClick]);
+  };
 
-  const stopMetronome = useCallback(() => {
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
+  const stopMetronome = () => {
+    parar();
     setIsPlaying(false);
     setBeat(0);
-  }, []);
+  };
 
   const togglePlay = () => {
     if (isPlaying) {
@@ -76,25 +84,13 @@ export default function Metronome() {
     }
   };
 
-  // Reinicia quando BPM ou compasso muda (apenas se já estiver tocando).
-  // Intencionalmente NÃO depende de isPlaying/start/stop para evitar
-  // reinício duplo ao iniciar/parar pelo botão.
-  useEffect(() => {
-    if (isPlaying) {
-      stopMetronome();
-      startMetronome();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bpm, beatsPerMeasure]);
-
-  // Cleanup
   useEffect(() => {
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
+      parar();
+      audioContextRef.current?.close();
+      audioContextRef.current = null;
     };
-  }, []);
+  }, [parar]);
 
   // Ajustar BPM (incremento de 1)
   const adjustBpm = (amount) => {
@@ -144,6 +140,8 @@ export default function Metronome() {
       {/* Controles de BPM - incremento de 1 */}
       <div className="flex items-center gap-4">
         <button
+          type="button"
+          aria-label="Diminuir 1 BPM"
           onClick={() => adjustBpm(-1)}
           className="w-12 h-12 rounded-full shrink-0 border border-linha text-texto hover:bg-faixa flex items-center justify-center"
         >
@@ -152,6 +150,7 @@ export default function Metronome() {
         
         <input
           type="range"
+          aria-label="Andamento em BPM"
           min="20"
           max="300"
           value={bpm}
@@ -160,6 +159,8 @@ export default function Metronome() {
         />
         
         <button
+          type="button"
+          aria-label="Aumentar 1 BPM"
           onClick={() => adjustBpm(1)}
           className="w-12 h-12 rounded-full shrink-0 border border-linha text-texto hover:bg-faixa flex items-center justify-center"
         >
@@ -233,6 +234,8 @@ export default function Metronome() {
 
         {/* Botão Play/Pause - AZUL */}
         <button
+          type="button"
+          aria-label={isPlaying ? "Parar" : "Tocar"}
           onClick={togglePlay}
           className={`w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95 ${
             isPlaying

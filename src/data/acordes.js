@@ -1,6 +1,7 @@
+import { indiceDaNota } from "../utils/musicLogic";
+
 // Casas da 6ª corda (mi grave) para a 1ª; -1 é corda que não se toca
 const NOTAS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-const BEMOIS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
 
 // Formas com pestana, escritas na casa zero (Mi e Lá abertos) e deslocadas até o tom
 const FORMAS_MI = {
@@ -105,9 +106,125 @@ const SUFIXOS = {
   "7(4)": "7sus4",
   add9: "add9",
   "(add9)": "add9",
+  9: "9",
+  5: "5",
+  6: "6",
+  m6: "m6",
+  "°": "dim",
+  "º": "dim",
+  dim: "dim",
+  "°7": "dim7",
+  "º7": "dim7",
+  dim7: "dim7",
+  m7b5: "m7b5",
+  "m7(b5)": "m7b5",
+  "m7(5-)": "m7b5",
+  "ø": "m7b5",
+  aug: "aug",
+  "+": "aug",
+  "5+": "aug",
+  "(#5)": "aug",
 };
 
-const indiceDa = (nota) => (NOTAS.includes(nota) ? NOTAS.indexOf(nota) : BEMOIS.indexOf(nota));
+// Notas de cada tipo, em semitons acima da fundamental
+const INTERVALOS = {
+  "": [0, 4, 7],
+  m: [0, 3, 7],
+  5: [0, 7],
+  6: [0, 4, 7, 9],
+  m6: [0, 3, 7, 9],
+  7: [0, 4, 7, 10],
+  m7: [0, 3, 7, 10],
+  maj7: [0, 4, 7, 11],
+  sus2: [0, 2, 7],
+  sus4: [0, 5, 7],
+  "7sus4": [0, 5, 7, 10],
+  add9: [0, 4, 7, 2],
+  9: [0, 4, 7, 10, 2],
+  dim: [0, 3, 6],
+  dim7: [0, 3, 6, 9],
+  m7b5: [0, 3, 6, 10],
+  aug: [0, 4, 8],
+};
+
+const CORDAS_SOLTAS = [4, 9, 2, 7, 11, 4];
+
+// Pestana conta como um dedo só
+const dedos = (frets) => {
+  const presas = frets.filter((fret) => fret > 0);
+  if (presas.length <= 4) return presas.length;
+
+  const casa = Math.min(...presas);
+  const inicio = frets.indexOf(casa);
+  const fim = frets.lastIndexOf(casa);
+  if (frets.slice(inicio, fim + 1).some((fret) => fret < casa)) return 5;
+  return 1 + presas.filter((fret) => fret > casa).length;
+};
+
+// Procura no braço a posição mais fácil, com o baixo pedido na corda mais grave
+const procurar = (raiz, tipo, baixo) => {
+  const notasDoAcorde = INTERVALOS[tipo].map((intervalo) => (raiz + intervalo) % 12);
+  const quinta = (raiz + 7) % 12;
+  const podeFaltarQuinta = notasDoAcorde.length > 3 || (notasDoAcorde.length === 3 && baixo !== raiz);
+  const obrigatorias = notasDoAcorde.filter((nota) => !(podeFaltarQuinta && nota === quinta));
+
+  let melhor = null;
+  let menorCusto = Infinity;
+
+  for (let posicao = 1; posicao <= 9; posicao += 1) {
+    const casas = [0, posicao, posicao + 1, posicao + 2, posicao + 3];
+    const opcoes = CORDAS_SOLTAS.map((solta) => [
+      -1,
+      ...casas.filter((casa) => {
+        const nota = (solta + casa) % 12;
+        return notasDoAcorde.includes(nota) || nota === baixo;
+      }),
+    ]);
+
+    const montarForma = (forma) => {
+      if (forma.length < 6) {
+        opcoes[forma.length].forEach((casa) => montarForma([...forma, casa]));
+        return;
+      }
+
+      const tocadas = forma
+        .map((casa, corda) => (casa < 0 ? null : { corda, nota: (CORDAS_SOLTAS[corda] + casa) % 12 }))
+        .filter(Boolean);
+      if (tocadas.length < (notasDoAcorde.length > 2 ? 4 : 3) || tocadas[0].nota !== baixo) return;
+      // Baixo que não faz parte do acorde soa só na corda mais grave
+      if (tocadas.slice(1).some(({ nota }) => !notasDoAcorde.includes(nota))) return;
+      if (obrigatorias.some((nota) => !tocadas.some((t) => t.nota === nota))) return;
+
+      // Só se aceita corda abafada no meio quando é a 5ª, logo acima do baixo na 6ª
+      const abafadasNoMeio = forma
+        .map((casa, corda) => (casa < 0 && corda > tocadas[0].corda && corda < tocadas.at(-1).corda ? corda : null))
+        .filter((corda) => corda !== null);
+      if (abafadasNoMeio.length > 1 || (abafadasNoMeio.length === 1 && abafadasNoMeio[0] !== 1)) return;
+
+      const presas = forma.filter((casa) => casa > 0);
+      const maior = Math.max(0, ...presas);
+      if (presas.length && maior - Math.min(...presas) > 3) return;
+      if (dedos(forma) > 4) return;
+
+      const custo =
+        maior * 2 +
+        dedos(forma) -
+        tocadas.length * 3 +
+        abafadasNoMeio.length * 3 +
+        (tocadas.some((t) => t.nota === quinta) ? 0 : 1) +
+        (maior > 4 && forma.includes(0) ? 6 : 0);
+
+      if (custo < menorCusto) {
+        menorCusto = custo;
+        melhor = forma;
+      }
+    };
+
+    montarForma([]);
+  }
+
+  return melhor;
+};
 
 const deslocar = (forma, casa) => forma.map((fret) => (fret === -1 ? -1 : fret + casa));
 
@@ -134,16 +251,18 @@ export default function buscarAcorde(nome) {
   if (!partes) return null;
 
   const [, nota, sufixo, baixo] = partes;
-  const raiz = indiceDa(nota);
+  const raiz = indiceDaNota(nota);
   const tipo = SUFIXOS[sufixo];
   if (raiz < 0 || tipo === undefined) return null;
 
   let frets;
-  const intervalo = baixo ? (indiceDa(baixo) - raiz + 12) % 12 : 0;
+  const intervalo = baixo ? (indiceDaNota(baixo) - raiz + 12) % 12 : 0;
 
   if (intervalo === 0) frets = montar(raiz, tipo);
   else if (tipo === "" && intervalo === 4) frets = BAIXO_NA_TERCA[raiz];
   else if ((tipo === "m" || tipo === "m7") && intervalo === 10) frets = BAIXO_NA_SETIMA[raiz];
+
+  frets ??= procurar(raiz, tipo, (raiz + intervalo) % 12);
 
   return frets ? { frets } : null;
 }

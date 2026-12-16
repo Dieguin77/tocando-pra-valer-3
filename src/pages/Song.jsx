@@ -49,11 +49,16 @@ function SongView({ id }) {
   }
 
   if (!songData) {
-    return <div className="p-10 text-center text-suave">Música não encontrada!</div>;
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
+        <h1 className="text-3xl font-bold">Música não encontrada</h1>
+        <Button to="/musicas">Ver as cifras</Button>
+      </div>
+    );
   }
 
-  const tom = songData.tom && semitones ? transposeChord(songData.tom, semitones) : songData.tom;
-  const texto = transposeText(songData.letra, semitones);
+  const tom = songData.tom && semitones ? transposeChord(songData.tom, semitones, songData.tom) : songData.tom;
+  const texto = transposeText(songData.letra, semitones, songData.tom);
   // Um dos serviços de envio grava "Não informado" quando o campo fica vazio
   const compositores = songData.compositores === "Não informado" ? "" : songData.compositores;
 

@@ -183,7 +183,7 @@ And I [G]say, it's all [A7]right`
     artista: "Oasis",
     compositores: "Noel Gallagher",
     estilo: "Internacional",
-    tom: "Am",
+    tom: "Em",
     letra: `[Em7]Today is gonna be the day
 That they're gonna throw it back to [G]you
 [Em7]By now you should've somehow

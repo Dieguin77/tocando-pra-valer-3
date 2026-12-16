@@ -16,7 +16,7 @@
   <br />
 
   ![React](https://img.shields.io/badge/React_18-20232a?style=flat-square&logo=react&logoColor=61DAFB)
-  ![Vite](https://img.shields.io/badge/Vite_5-646CFF?style=flat-square&logo=vite&logoColor=white)
+  ![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=flat-square&logo=vite&logoColor=white)
   ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
   ![React Router](https://img.shields.io/badge/React_Router_7-CA4245?style=flat-square&logo=reactrouter&logoColor=white)
   ![JavaScript](https://img.shields.io/badge/JavaScript_ES2024-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
@@ -159,7 +159,7 @@ Colaborador envia cifra
 | Tecnologia | Versão | Por que foi escolhida |
 |---|---|---|
 | [React](https://react.dev/) | 18.3 | Hooks modernos: `useDeferredValue`, `useTransition`, `lazy` |
-| [Vite](https://vitejs.dev/) | 5.4 | HMR instantâneo, build com tree-shaking, plugin React |
+| [Vite](https://vitejs.dev/) | 8.4 | HMR instantâneo, build com tree-shaking, plugin React |
 | [React Router DOM](https://reactrouter.com/) | 7.0 | HashRouter para SPA em qualquer CDN sem config de servidor |
 | [Tailwind CSS](https://tailwindcss.com/) | 4.1 | Utilitários + `@theme` para design system customizado |
 

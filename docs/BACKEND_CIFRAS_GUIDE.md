@@ -197,26 +197,47 @@ CREATE TABLE cifras (
 -- Habilitar Row Level Security
 ALTER TABLE cifras ENABLE ROW LEVEL SECURITY;
 
--- Todos podem ver cifras aprovadas
+-- Remover políticas antigas desta tabela antes de definir as permissões abaixo
+DO $$
+DECLARE politica RECORD;
+BEGIN
+  FOR politica IN
+    SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = 'cifras'
+  LOOP
+    EXECUTE format('DROP POLICY %I ON public.cifras', politica.policyname);
+  END LOOP;
+END $$;
+
+-- Visitantes só podem ler cifras aprovadas
 CREATE POLICY "Cifras aprovadas são públicas" ON cifras
-  FOR SELECT USING (status = 'aprovado' OR status = 'pendente');
+  FOR SELECT USING (status = 'aprovado');
 
--- Todos podem enviar novas cifras
+-- Visitantes só podem inserir cifras pendentes
 CREATE POLICY "Todos podem enviar cifras" ON cifras
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT WITH CHECK (status = 'pendente');
 
--- Apenas admin pode atualizar (configure depois)
-CREATE POLICY "Admin pode atualizar" ON cifras
-  FOR UPDATE USING (true);
-
--- Apenas admin pode deletar
-CREATE POLICY "Admin pode deletar" ON cifras
-  FOR DELETE USING (true);
+-- RLS filtra linhas, não colunas: o visitante lê só as colunas públicas (sem musico_email)
+REVOKE ALL ON public.cifras FROM anon, authenticated;
+GRANT INSERT ON public.cifras TO anon;
+GRANT SELECT (
+  id, titulo, artista, compositor, tom, dificuldade, cifra, comentarios,
+  data_criacao, status, data_aprovacao
+) ON public.cifras TO anon;
+GRANT ALL ON public.cifras TO service_role;
 
 -- Index para performance
 CREATE INDEX idx_cifras_status ON cifras(status);
 CREATE INDEX idx_cifras_data ON cifras(data_criacao DESC);
 ```
+
+As operações de administração passam pela função `/api/admin` na Vercel. Configure
+`ADMIN_PASSWORD` (no mínimo 16 caracteres), `ADMIN_SESSION_SECRET` (no mínimo 32 caracteres), `SUPABASE_URL`
+e `SUPABASE_SECRET_KEY` nas variáveis de ambiente da Vercel. Use a chave `sb_secret_...`
+em **Settings > API Keys** no Supabase. O código aceita também a chave legada
+`SUPABASE_SERVICE_ROLE_KEY`. Nunca exponha uma chave secreta no frontend nem use
+o prefixo `VITE_`.
+As rotas administrativas não funcionam no GitHub Pages, que não executa funções
+de servidor.
 
 4. Clique em "Run"
 

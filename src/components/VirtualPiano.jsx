@@ -33,6 +33,7 @@ export default function VirtualPiano() {
   const [activeKey, setActiveKey] = useState(null);
   const [octave, setOctave] = useState(4);
   const audioContextRef = useRef(null);
+  const apagarRef = useRef(null);
 
   const baseNotes = BASE_NOTES;
 
@@ -68,21 +69,23 @@ export default function VirtualPiano() {
     oscillator.start();
     oscillator.stop(audioCtx.currentTime + 0.8);
 
-    setTimeout(() => setActiveKey(null), 200);
+    clearTimeout(apagarRef.current);
+    apagarRef.current = setTimeout(() => setActiveKey(null), 200);
   }, [getAudioContext, octave]); // Dependência necessária para recalcular frequência correta
 
   const handleKeyDown = useCallback((event) => {
+      // Ctrl+F, Cmd+A e a tecla segurada não são notas
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+
       const noteName = KEY_MAP[event.key.toLowerCase()];
       if (noteName) {
         const note = baseNotes.find((n) => n.name === noteName);
-        if (note && activeKey !== note.name) {
-          playSound(note.baseFreq, note.name);
-        }
+        if (note) playSound(note.baseFreq, note.name);
       }
       // Atalhos de oitava
       if (event.key.toLowerCase() === 'z') setOctave(prev => Math.max(1, prev - 1));
       if (event.key.toLowerCase() === 'x') setOctave(prev => Math.min(7, prev + 1));
-    }, [baseNotes, playSound, activeKey]);
+    }, [baseNotes, playSound]);
 
   useEffect(() => {
     return () => {
@@ -102,8 +105,8 @@ export default function VirtualPiano() {
   const whiteNotes = baseNotes.filter(n => n.type === "white");
 
   return (
-    <div className="flex flex-col items-center gap-3 sm:gap-6 p-2 sm:p-4 w-full h-full">
-      
+    <div className="flex flex-col items-center gap-3 sm:gap-6 py-2 sm:p-4 w-full h-full">
+
       {/* Display */}
       <div className="text-center">
         <div className={`text-5xl font-bold h-16 transition-colors ${activeKey ? 'text-brand-blue' : 'text-transparent'}`}>
@@ -117,6 +120,8 @@ export default function VirtualPiano() {
       {/* Controles Oitava */}
       <div className="flex items-center gap-4 bg-faixa p-2 rounded-xl">
         <button
+          type="button"
+          aria-label="Descer uma oitava"
           onClick={() => setOctave(o => Math.max(1, o - 1))}
           disabled={octave <= 1}
           className="w-10 h-10 rounded-lg font-bold text-texto hover:bg-fundo disabled:opacity-30"
@@ -125,6 +130,8 @@ export default function VirtualPiano() {
         </button>
         <span className="w-8 text-center text-xl font-bold">{octave}</span>
         <button
+          type="button"
+          aria-label="Subir uma oitava"
           onClick={() => setOctave(o => Math.min(7, o + 1))}
           disabled={octave >= 7}
           className="w-10 h-10 rounded-lg font-bold text-texto hover:bg-fundo disabled:opacity-30"
@@ -134,15 +141,15 @@ export default function VirtualPiano() {
       </div>
 
       {/* PIANO RESPONSIVO */}
-      <div className="relative w-full h-48 sm:h-56 md:h-64 select-none rounded-b-xl overflow-hidden border border-linha bg-white">
-        
+      {/* No celular o teclado ocupa a largura toda da tela, sem moldura */}
+      <div className="relative -mx-4 w-[calc(100%+2rem)] h-80 sm:mx-0 sm:w-full sm:h-56 md:h-64 touch-manipulation select-none overflow-hidden border-y border-linha bg-white sm:rounded-b-xl sm:border">
+
         {/* Camada Teclas Brancas (Flexbox) */}
         <div className="flex w-full h-full">
           {whiteNotes.map((note) => (
             <div
               key={note.name}
-              onMouseDown={() => playSound(note.baseFreq, note.name)}
-              onTouchStart={(e) => { e.preventDefault(); playSound(note.baseFreq, note.name); }}
+              onPointerDown={() => playSound(note.baseFreq, note.name)}
               className={`flex-1 border-r border-gray-200 last:border-0 border-b-4 rounded-b-lg cursor-pointer flex flex-col items-center justify-end pb-2 sm:pb-3 transition-colors ${
                 activeKey === note.name 
                   ? "bg-blue-50 border-brand-blue" 
@@ -167,9 +174,8 @@ export default function VirtualPiano() {
             return (
               <div
                 key={note.name}
-                onMouseDown={() => playSound(note.baseFreq, note.name)}
-                onTouchStart={(e) => { e.preventDefault(); playSound(note.baseFreq, note.name); }}
-                style={{ 
+                onPointerDown={() => playSound(note.baseFreq, note.name)}
+                style={{
                   left: `${leftPosition}%`, 
                   transform: 'translateX(-50%)' // Centraliza na divisória
                 }}
