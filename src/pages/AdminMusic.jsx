@@ -17,7 +17,7 @@ export default function AdminMusic() {
     };
 
     setSongs([...songs, newSong]);
-    alert(`Música "${newSong.titulo}" adicionada com sucesso!`);
+    alert(`"${newSong.titulo}" entrou na lista desta página. Ela ainda não está no site: baixe o JSON para guardar.`);
   };
 
   const removeSong = (id) => {
@@ -29,14 +29,14 @@ export default function AdminMusic() {
       <div className="admin-header">
         <Link to="/" className="back-link">← Voltar</Link>
         <h1><EmojiIcon emoji="book" size="lg" /> Admin - Adicionar Músicas</h1>
-        <p>Busque e adicione novas músicas ao banco de dados</p>
+        <p>Busque músicas no Genius e monte um arquivo JSON para baixar</p>
       </div>
 
       <SearchMusic onSongFound={handleSongFound} />
 
       {songs.length > 0 && (
         <div className="songs-added">
-          <h2><EmojiIcon emoji="check" size="lg" /> Músicas Adicionadas ({songs.length})</h2>
+          <h2><EmojiIcon emoji="check" size="lg" /> Músicas na lista ({songs.length})</h2>
           
           <div className="songs-list">
             {songs.map(song => (
@@ -97,10 +97,10 @@ export default function AdminMusic() {
         <h3>ℹ️ Como usar esta ferramenta</h3>
         <ol>
           <li>Busque uma música pelo título e artista</li>
-          <li>A música será adicionada com informações do Genius</li>
-          <li>Revise os dados e edite conforme necessário</li>
-          <li>Exporte como JSON quando estiver pronto</li>
-          <li>Adicione o JSON ao seu banco de dados</li>
+          <li>Ela entra na lista desta página com as informações do Genius</li>
+          <li>Baixe o JSON antes de sair: a lista some ao fechar ou recarregar a página</li>
+          <li>No arquivo, complete a letra e confira o tom, que vem como C</li>
+          <li>Para aparecer no site, a música precisa entrar em <code>src/data/musicas.jsx</code> com um id que ainda não exista</li>
         </ol>
       </div>
     </div>
