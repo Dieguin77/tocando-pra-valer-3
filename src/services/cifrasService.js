@@ -215,11 +215,12 @@ const googleSheetsSubmit = async (cifra) => {
  * 4. Configure em VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
  */
 
+// Chaves sb_publishable_ não são JWT: vão só no cabeçalho apikey
+const cabecalhosSupabase = (key) => (key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` });
+
 const supabaseClient = () => {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
-  // Chaves sb_publishable_ não são JWT: vão só no cabeçalho apikey
-  const autorizacao = key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` };
   
   return {
     from: (table) => ({
@@ -228,8 +229,7 @@ const supabaseClient = () => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'apikey': key,
-            ...autorizacao,
+            ...cabecalhosSupabase(key),
             'Prefer': 'return=minimal',
           },
           body: JSON.stringify(data),
@@ -266,6 +266,22 @@ const supabaseSubmit = async (cifra) => {
   if (error) throw error;
   
   return { success: true };
+};
+
+// O papel anon não pode ler musico_email: pedir "*" seria recusado, então as colunas vão por extenso
+const COLUNAS_PUBLICAS = 'id,titulo,artista,compositor,tom,dificuldade,cifra,comentarios,data_criacao,status,data_aprovacao';
+
+const supabaseAprovadas = async () => {
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+  const response = await fetch(
+    `${url}/rest/v1/cifras?select=${COLUNAS_PUBLICAS}&status=eq.aprovado&order=data_aprovacao.desc.nullslast&limit=500`,
+    { headers: cabecalhosSupabase(key) }
+  );
+  if (!response.ok) throw new Error(`Supabase respondeu ${response.status}`);
+
+  return response.json();
 };
 
 // =============================================================================
@@ -413,16 +429,36 @@ export { BACKENDS, ACTIVE_BACKEND };
  * Retorna cifras aprovadas normalizadas para o formato de musicas.jsx.
  * Permite que Songs.jsx e Song.jsx exibam cifras da comunidade ao lado das fixas.
  */
-export const getCifrasPublicadas = () => {
-  const aprovadas = localStorageGet('aprovado');
-  return aprovadas.map((c) => ({
-    id: c.id,
-    titulo: c.titulo,
-    artista: c.artista,
-    compositores: c.compositor || '',
-    tom: c.tom,
-    letra: c.cifra,
-    dificuldade: c.dificuldade,
-    imagem: null,
-  }));
+const normalizarCifra = (c) => ({
+  id: c.id,
+  titulo: c.titulo,
+  artista: c.artista,
+  compositores: c.compositor || '',
+  tom: c.tom,
+  letra: c.cifra,
+  dificuldade: c.dificuldade,
+  imagem: null,
+});
+
+export const getCifrasPublicadas = () => localStorageGet('aprovado').map(normalizarCifra);
+
+let aprovadasDoBanco = null;
+
+/**
+ * Cifras aprovadas para o site. Com Supabase vêm do banco (uma busca por visita);
+ * sem ele, do navegador. Falha na busca devolve lista vazia, e as fixas continuam.
+ */
+export const buscarCifrasPublicadas = () => {
+  if (ACTIVE_BACKEND !== BACKENDS.SUPABASE) return Promise.resolve(getCifrasPublicadas());
+
+  if (!aprovadasDoBanco) {
+    aprovadasDoBanco = supabaseAprovadas()
+      .then((linhas) => linhas.map(normalizarCifra))
+      .catch((error) => {
+        console.error('Erro ao buscar cifras aprovadas:', error);
+        aprovadasDoBanco = null;
+        return [];
+      });
+  }
+  return aprovadasDoBanco;
 };

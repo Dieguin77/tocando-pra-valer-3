@@ -7,8 +7,8 @@ import Diagramas from "../components/Diagramas";
 import Button from "../components/ui/Button";
 import { musicas } from "../data/musicas";
 import { linkWhatsApp } from "../data/site";
+import { useCifrasPublicadas } from "../hooks/useCifrasPublicadas";
 import { useRolagem } from "../hooks/useRolagem";
-import { getCifrasPublicadas } from "../services/cifrasService";
 import { baixarTxt } from "../utils/downloadCifra";
 import { extrairAcordes, transposeChord, transposeText } from "../utils/musicLogic";
 
@@ -31,6 +31,7 @@ function SongView({ id }) {
   const [tamanho, setTamanho] = useState(tamanhoSalvo);
   const fimRef = useRef(null);
   const rolagem = useRolagem(fimRef);
+  const { cifras: publicadas, carregando } = useCifrasPublicadas();
 
   const songData = useMemo(() => {
     const parsedId = Number.parseInt(id, 10);
@@ -40,8 +41,12 @@ function SongView({ id }) {
       if (found) return found;
     }
 
-    return getCifrasPublicadas().find((c) => c.id === id) || null;
-  }, [id]);
+    return publicadas.find((c) => c.id === id) || null;
+  }, [id, publicadas]);
+
+  if (!songData && carregando) {
+    return <div className="p-10 text-center text-suave">Carregando a cifra</div>;
+  }
 
   if (!songData) {
     return <div className="p-10 text-center text-suave">Música não encontrada!</div>;

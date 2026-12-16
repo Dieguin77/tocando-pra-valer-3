@@ -197,16 +197,20 @@ export default async function handler(req, res) {
     }
     if (typeof id !== "string" || !id || id.length > 200) return res.status(400).json({ error: "ID inválido." });
 
+    let pedido;
     if (action === "approve") {
-      await supabaseRequest(settings, `cifras?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status: "aprovado", data_aprovacao: new Date().toISOString() }), headers: { Prefer: "return=minimal" } });
+      pedido = { method: "PATCH", body: JSON.stringify({ status: "aprovado", data_aprovacao: new Date().toISOString() }) };
     } else if (action === "reject") {
       if (typeof motivo !== "string" || !motivo.trim() || motivo.length > 1000) return res.status(400).json({ error: "Informe um motivo válido." });
-      await supabaseRequest(settings, `cifras?id=eq.${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status: "rejeitado", motivo_rejeicao: motivo.trim(), data_rejeicao: new Date().toISOString() }), headers: { Prefer: "return=minimal" } });
+      pedido = { method: "PATCH", body: JSON.stringify({ status: "rejeitado", motivo_rejeicao: motivo.trim(), data_rejeicao: new Date().toISOString() }) };
     } else if (action === "delete") {
-      await supabaseRequest(settings, `cifras?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+      pedido = { method: "DELETE" };
     } else {
       return res.status(400).json({ error: "Ação inválida." });
     }
+
+    const afetadas = await supabaseRequest(settings, `cifras?id=eq.${encodeURIComponent(id)}&select=id`, { ...pedido, headers: { Prefer: "return=representation" } });
+    if (!afetadas?.length) return res.status(404).json({ error: "Cifra não encontrada." });
 
     return res.status(200).json({ success: true });
   } catch (error) {

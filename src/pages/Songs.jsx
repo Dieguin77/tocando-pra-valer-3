@@ -1,9 +1,9 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageTitle from '../components/ui/PageTitle';
 import SearchField from '../components/ui/SearchField';
 import { musicas } from '../data/musicas';
-import { getCifrasPublicadas } from '../services/cifrasService';
+import { useCifrasPublicadas } from '../hooks/useCifrasPublicadas';
 
 const TODOS = '';
 const ESTILOS = [...new Set(musicas.map((m) => m.estilo))];
@@ -12,12 +12,8 @@ export default function Songs() {
   const [searchTerm, setSearchTerm] = useState('');
   const [estilo, setEstilo] = useState(TODOS);
   const [tom, setTom] = useState(TODOS);
-  const [uploadedSongs, setUploadedSongs] = useState([]);
+  const { cifras: uploadedSongs } = useCifrasPublicadas();
   const deferredSearch = useDeferredValue(searchTerm);
-
-  useEffect(() => {
-    setUploadedSongs(getCifrasPublicadas());
-  }, []);
 
   const allSongs = useMemo(() => [...musicas, ...uploadedSongs], [uploadedSongs]);
   const tons = useMemo(() => [...new Set(allSongs.map((s) => s.tom).filter(Boolean))].sort(), [allSongs]);
