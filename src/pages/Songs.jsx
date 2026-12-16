@@ -8,6 +8,9 @@ import { useCifrasPublicadas } from '../hooks/useCifrasPublicadas';
 const TODOS = '';
 const ESTILOS = [...new Set(musicas.map((m) => m.estilo))];
 
+// "graca" precisa achar "Graça"
+const semAcento = (texto) => (texto ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
 export default function Songs() {
   const [searchTerm, setSearchTerm] = useState('');
   const [estilo, setEstilo] = useState(TODOS);
@@ -17,15 +20,15 @@ export default function Songs() {
 
   const allSongs = useMemo(() => [...musicas, ...uploadedSongs], [uploadedSongs]);
   const tons = useMemo(() => [...new Set(allSongs.map((s) => s.tom).filter(Boolean))].sort(), [allSongs]);
-  const normalizedSearch = deferredSearch.trim().toLowerCase();
+  const normalizedSearch = semAcento(deferredSearch.trim());
 
   const filteredSongs = allSongs.filter(
     (song) =>
       (!estilo || song.estilo === estilo) &&
       (!tom || song.tom === tom) &&
       (!normalizedSearch ||
-        song.titulo.toLowerCase().includes(normalizedSearch) ||
-        song.artista?.toLowerCase().includes(normalizedSearch))
+        semAcento(song.titulo).includes(normalizedSearch) ||
+        semAcento(song.artista).includes(normalizedSearch))
   );
 
   const limpar = () => {
