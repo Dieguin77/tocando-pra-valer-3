@@ -104,11 +104,8 @@ export default function SearchMusic({ onSongFound }) {
       <div className="genius-info">
         <h4>ℹ️ Como funciona?</h4>
         <p>
-          Este recurso busca informações de músicas no Genius, um banco de dados 
-          colaborativo com letras, acordes e análises musicais.
-        </p>
-        <p>
-          <strong>Nota:</strong> Você precisa configurar uma chave da API Genius em seu <code>.env</code>
+          Este recurso busca no Genius o título, o artista, a capa e o link da música.
+          Letra e acordes não vêm na busca.
         </p>
       </div>
     </div>
